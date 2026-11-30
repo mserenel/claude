@@ -17,13 +17,13 @@ import {
 } from "remotion";
 
 // Aftermovie de la celebración de fin de año del Centro de Distribución
-// Farmacity (27/11, Ciudadela) para Humand. 1080 × 1080, 62 s.
+// Farmacity (27/11, Ciudadela) para Humand. 1080 × 1080, 63 s.
 // Campaña «Celebremos lo que nos une · Juntos Somos+»: colores y recursos
 // gráficos tomados de las piezas del evento. Sólo material real del evento,
 // encuadrado (nunca estirado ni retocado). Sin textos sobre la gente: sólo el
 // título de apertura (sobre el techo) y la placa final.
 //
-// Estructura: título → ambientación → juegos (con collage) → encuentro →
+// Estructura: título sobre la fila de llegada → ambientación → juegos (con collage) → encuentro →
 // festejo en cámara lenta → ganadores → todos juntos → placa final con las
 // firmas de la campaña. Cada momento aparece una sola vez.
 //
@@ -58,7 +58,7 @@ const MUSICA_INICIO = 3.6016;
 const BEAT = (60 / 120) * 30; // cuadros por tiempo
 const b = (n: number) => Math.round(n * BEAT);
 
-const FIN_TOMAS = 112; // en tiempos
+const FIN_TOMAS = 114; // en tiempos
 const PLACA_FIRMAS = 12; // tiempos
 export const FARMACITY_FRAMES = b(FIN_TOMAS + PLACA_FIRMAS);
 
@@ -452,33 +452,44 @@ const PlacaFirmas: React.FC<{ dur: number }> = ({ dur }) => {
 
 // ---------- Montaje ----------
 
-// Cada momento aparece una sola vez. Cortes tranquilos (2 a 4 s) al
+// Cada momento aparece una sola vez. Cortes tranquilos (2 a 5 s) al
 // ritmo de la música; cámara lenta en el festejo.
 const tomas: Toma[] = [
-  // Apertura: el galpón lleno, con los banderines; el título va sobre el techo
+  // Apertura: la cámara pasa caminando por la fila de gente (la llegada);
+  // el título va arriba, sobre el techo
   {
     desde: 0,
-    hasta: 8,
+    hasta: 10,
+    src: "b6040b79",
+    video: true,
+    inicio: 10.0,
+    pos: "50% 45%",
+    zoom: [1.0, 1.0],
+  },
+  // El galpón lleno, con los banderines
+  {
+    desde: 10,
+    hasta: 16,
     src: "210783b7",
     video: true,
     inicio: 4.6,
-    pos: "50% 30%",
-    zoom: [1.06, 1.0],
+    pos: "50% 40%",
+    zoom: [1.04, 1.0],
   },
-  // Ambientación y comida
+  // Comida y mesas
   {
-    desde: 8,
-    hasta: 14,
+    desde: 16,
+    hasta: 22,
     src: "210783b7",
     video: true,
     inicio: 0.2,
     pos: "50% 45%",
   },
-  { desde: 14, hasta: 20, src: "n7mesas", pos: "50% 62%" },
+  { desde: 22, hasta: 28, src: "n7mesas", pos: "50% 62%" },
   // Paletas heladas: de las paletas a la sonrisa
   {
-    desde: 20,
-    hasta: 28,
+    desde: 28,
+    hasta: 36,
     src: "b9be40db",
     video: true,
     inicio: 0.6,
@@ -486,63 +497,54 @@ const tomas: Toma[] = [
   },
   // Juegos
   {
-    desde: 28,
-    hasta: 34,
+    desde: 36,
+    hasta: 42,
     src: "49e1fb00",
     video: true,
     inicio: 1.4,
     pos: "50% 58%",
   },
-  { desde: 34, hasta: 40, src: "n5patada", pos: "50% 62%" },
+  { desde: 42, hasta: 48, src: "n5patada", pos: "50% 62%" },
   {
-    desde: 40,
-    hasta: 46,
+    desde: 48,
+    hasta: 54,
     src: "4dc15cb4",
     video: true,
     inicio: 2.2,
     pos: "50% 75%",
   },
-  // 46–54: collage (ver abajo)
+  // 54–62: collage (ver abajo)
   {
-    desde: 54,
-    hasta: 60,
+    desde: 62,
+    hasta: 68,
     src: "b6040b79",
     video: true,
     inicio: 0.4,
     pos: "50% 45%",
   },
-  { desde: 60, hasta: 64, src: "243e98b1", pos: "50% 78%" },
-  { desde: 64, hasta: 70, src: "21a7c6c4", pos: "50% 52%", zoom: [1.0, 1.04] },
+  { desde: 68, hasta: 72, src: "243e98b1", pos: "50% 78%" },
+  { desde: 72, hasta: 78, src: "21a7c6c4", pos: "50% 52%", zoom: [1.0, 1.04] },
   // Encuentro
   {
-    desde: 70,
-    hasta: 78,
+    desde: 78,
+    hasta: 86,
     src: "93aa5b47",
     video: true,
     inicio: 6.6,
     pos: "45% 70%",
   },
-  {
-    desde: 78,
-    hasta: 84,
-    src: "b6040b79",
-    video: true,
-    inicio: 9.9,
-    vel: 0.8,
-    pos: "50% 55%",
-  },
   // Carrera del Picker: el festejo con el puño en alto, en cámara lenta
   {
-    desde: 84,
-    hasta: 88,
+    desde: 86,
+    hasta: 90,
     src: "8e915492",
     video: true,
     inicio: 8.3,
     pos: "50% 62%",
   },
   {
-    desde: 88,
-    hasta: 96,
+    desde: 90,
+    hasta: 98,
     src: "8e915492",
     video: true,
     inicio: 10.34,
@@ -551,11 +553,11 @@ const tomas: Toma[] = [
     zoom: [1.0, 1.05],
   },
   // Ganadores
-  { desde: 96, hasta: 100, src: "45752d97", pos: "50% 48%" },
-  { desde: 100, hasta: 104, src: "n6fanbag", pos: "50% 48%" },
+  { desde: 98, hasta: 102, src: "45752d97", pos: "50% 48%" },
+  { desde: 102, hasta: 106, src: "n6fanbag", pos: "50% 48%" },
   // Todos juntos
   {
-    desde: 104,
+    desde: 106,
     hasta: FIN_TOMAS,
     src: "17103e7a",
     pos: "40% 70%",
@@ -585,14 +587,14 @@ export const FarmacityAftermovie: React.FC = () => {
         </Sequence>
       ))}
 
-      <Sequence from={b(46)} durationInFrames={b(54) - b(46)}>
+      <Sequence from={b(54)} durationInFrames={b(62) - b(54)}>
         <Collage
           fotos={[
             ["2082f06e", "62% 55%"],
             ["66640518", "45% 55%"],
             ["2f41aee7", "62% 55%"],
           ]}
-          dur={b(54) - b(46)}
+          dur={b(62) - b(54)}
         />
       </Sequence>
 
