@@ -17,22 +17,21 @@ import {
 } from "remotion";
 
 // Aftermovie de la celebración de fin de año del Centro de Distribución
-// Farmacity (27/11, Ciudadela) para Humand. 1080 × 1080, 60 s.
+// Farmacity (27/11, Ciudadela) para Humand. 1080 × 1080, 62 s.
 // Campaña «Celebremos lo que nos une · Juntos Somos+»: colores y recursos
 // gráficos tomados de las piezas del evento. Sólo material real del evento,
 // encuadrado (nunca estirado ni retocado). Sin textos sobre la gente: sólo el
-// título de apertura (sobre el techo) y las placas finales.
+// título de apertura (sobre el techo) y la placa final.
 //
-// Estructura: título → recap rápido de todo (un corte cada dos tiempos) →
-// momentos más pausados, con cámara lenta en el festejo → placa final con
-// las firmas de la campaña.
+// Estructura: título → ambientación → juegos (con collage) → encuentro →
+// festejo en cámara lenta → ganadores → todos juntos → placa final con las
+// firmas de la campaña. Cada momento aparece una sola vez.
 //
 // Material en public/novia/farmacity/ (no va al repositorio):
 //   v/*.mp4      videos de WhatsApp pasados a 30 fps, derechos y escalados
 //                a 1080 px de ancho (lanczos + un poco de nitidez)
 //   crudo/*.jpg  fotos
-//   musica/187.mp3  instrumental de Mixkit (licencia libre, uso comercial;
-//                provisoria hasta que la clienta elija tema)
+//   musica/837.mp3  tema disco de Mixkit (licencia libre, uso comercial)
 //   fonts/       Outfit (SIL Open Font License)
 //   logos_oscuro.png        barra de marcas (archivo de la clienta, sólo se
 //                           le quitó el fondo negro)
@@ -53,12 +52,13 @@ const C = {
 };
 const FUENTE = '"Outfit", sans-serif';
 
-// Grilla musical: 120,9 BPM; se usa el tema desde 26,4 s (crece de a poco).
-const MUSICA_INICIO = 26.406;
-const BEAT = (60 / 120.9) * 30; // cuadros por tiempo
+// Grilla musical: 120 BPM; se usa el tema desde 3,6 s para que el ritmo
+// entre con todo justo cuando termina el título.
+const MUSICA_INICIO = 3.6016;
+const BEAT = (60 / 120) * 30; // cuadros por tiempo
 const b = (n: number) => Math.round(n * BEAT);
 
-const FIN_TOMAS = 111; // en tiempos
+const FIN_TOMAS = 112; // en tiempos
 const PLACA_FIRMAS = 12; // tiempos
 export const FARMACITY_FRAMES = b(FIN_TOMAS + PLACA_FIRMAS);
 
@@ -275,58 +275,35 @@ const FondoMarca: React.FC = () => {
 
 // ---------- Apertura ----------
 
-// «Una vez más celebramos lo que nos une», palabra por palabra, sobre el
-// techo del galpón (arriba), sin tapar a la gente.
+// Título de apertura: sólo «Centro de Distribución Farmacity», arriba,
+// sobre el techo del galpón, sin tapar a la gente.
 const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const sale = interpolate(frame, [dur - 8, dur], [1, 0], {
+  const sale = interpolate(frame, [dur - 10, dur], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const tarjeta = spring({
+  const entra = spring({
     frame,
     fps,
     config: { damping: 200 },
-    durationInFrames: 12,
+    durationInFrames: 16,
   });
-  const resalta = interpolate(frame, [34, 46], [0, 1], {
+  const l2 = spring({
+    frame: frame - 8,
+    fps,
+    config: { damping: 14, mass: 0.6 },
+  });
+  const resalta = interpolate(frame, [16, 28], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const rayas = interpolate(frame, [42, 54], [0, 1], {
+  const rayas = interpolate(frame, [22, 34], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const lugar = spring({
-    frame: frame - 48,
-    fps,
-    config: { damping: 200 },
-    durationInFrames: 14,
-  });
-  const aparece = (i: number) =>
-    spring({
-      frame: frame - 4 - i * 4,
-      fps,
-      config: { damping: 15, mass: 0.6 },
-    });
-  const palabra = (txt: React.ReactNode, i: number, ultima = false) => {
-    const s = aparece(i);
-    return (
-      <span
-        key={i}
-        style={{
-          display: "inline-block",
-          marginRight: ultima ? 0 : 18,
-          opacity: Math.min(1, s * 1.5),
-          transform: `translateY(${(1 - s) * 34}px)`,
-        }}
-      >
-        {txt}
-      </span>
-    );
-  };
   return (
     <AbsoluteFill>
       <div
@@ -334,11 +311,11 @@ const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 70,
+          top: 80,
           display: "flex",
           justifyContent: "center",
-          opacity: tarjeta * sale,
-          transform: `translateY(${(1 - tarjeta) * -40}px)`,
+          opacity: entra * sale,
+          transform: `translateY(${(1 - entra) * -40}px)`,
         }}
       >
         <div
@@ -346,7 +323,7 @@ const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
             position: "relative",
             background: C.crema,
             borderRadius: 40,
-            padding: "30px 48px 28px",
+            padding: "28px 56px 30px",
             boxShadow: "0 16px 44px rgba(0,0,0,0.28)",
             fontFamily: FUENTE,
             color: C.texto,
@@ -354,33 +331,68 @@ const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
           }}
         >
           <div style={{ position: "absolute", right: -18, top: -26 }}>
-            <Rayitas p={rayas} color={C.texto} />
+            <Rayitas p={rayas} color={C.naranja} />
           </div>
-          <div style={{ fontWeight: 700, fontSize: 56, lineHeight: 1.12 }}>
-            {["Una", "vez", "más", "celebramos"].map((w, i) =>
-              palabra(w, i, i === 3),
-            )}
-          </div>
-          <div style={{ fontWeight: 800, fontSize: 74, lineHeight: 1.18 }}>
-            {palabra("lo", 4)}
-            {palabra("que", 5)}
-            {palabra(<Resaltado p={resalta}>nos une</Resaltado>, 6, true)}
+          <div style={{ fontWeight: 700, fontSize: 54, lineHeight: 1.1 }}>
+            Centro de Distribución
           </div>
           <div
             style={{
-              marginTop: 14,
-              fontWeight: 600,
-              fontSize: 34,
-              letterSpacing: 0.5,
-              color: C.naranja,
-              opacity: lugar,
-              transform: `translateY(${(1 - lugar) * 16}px)`,
+              fontWeight: 900,
+              fontSize: 86,
+              lineHeight: 1.15,
+              opacity: Math.min(1, l2 * 1.5),
+              transform: `translateY(${(1 - l2) * 30}px)`,
             }}
           >
-            Centro de Distribución Farmacity
+            <Resaltado p={resalta}>Farmacity</Resaltado>
           </div>
         </div>
       </div>
+    </AbsoluteFill>
+  );
+};
+
+// Collage: fotos en columnas, entrando escalonadas.
+const Collage: React.FC<{ fotos: [string, string][]; dur: number }> = ({
+  fotos,
+  dur,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const n = fotos.length;
+  const gap = 10;
+  const ancho = (1080 - gap * (n - 1)) / n;
+  return (
+    <AbsoluteFill style={{ background: C.crema }}>
+      {fotos.map(([src, pos], i) => {
+        const s = spring({
+          frame: frame - i * 6,
+          fps,
+          config: { damping: 200 },
+          durationInFrames: 16,
+        });
+        const dir = i % 2 === 0 ? 1 : -1;
+        return (
+          <div
+            key={src}
+            style={{
+              position: "absolute",
+              top: 0,
+              left: i * (ancho + gap),
+              width: ancho,
+              height: 1080,
+              overflow: "hidden",
+              transform: `translateY(${dir * (1 - s) * 1080}px)`,
+            }}
+          >
+            <Media
+              t={{ desde: 0, hasta: 0, src, pos, zoom: [1.0, 1.05] }}
+              dur={dur}
+            />
+          </div>
+        );
+      })}
     </AbsoluteFill>
   );
 };
@@ -440,142 +452,97 @@ const PlacaFirmas: React.FC<{ dur: number }> = ({ dur }) => {
 
 // ---------- Montaje ----------
 
+// Cada momento aparece una sola vez. Cortes tranquilos (2 a 4 s) al
+// ritmo de la música; cámara lenta en el festejo.
 const tomas: Toma[] = [
   // Apertura: el galpón lleno, con los banderines; el título va sobre el techo
   {
     desde: 0,
-    hasta: 10,
+    hasta: 8,
     src: "210783b7",
     video: true,
     inicio: 4.6,
     pos: "50% 30%",
     zoom: [1.06, 1.0],
   },
-
-  // Recap rápido: un corte cada dos tiempos, todo lo que pasó
-  { desde: 10, hasta: 12, src: "2082f06e", pos: "50% 68%" },
+  // Ambientación y comida
   {
-    desde: 12,
+    desde: 8,
     hasta: 14,
     src: "210783b7",
     video: true,
     inicio: 0.2,
     pos: "50% 45%",
   },
-  { desde: 14, hasta: 16, src: "66640518", pos: "50% 60%" },
-  {
-    desde: 16,
-    hasta: 18,
-    src: "b9be40db",
-    video: true,
-    inicio: 0.2,
-    pos: "50% 45%",
-  },
-  { desde: 18, hasta: 20, src: "38c2caa5", pos: "50% 62%" },
+  { desde: 14, hasta: 20, src: "n7mesas", pos: "50% 62%" },
+  // Paletas heladas: de las paletas a la sonrisa
   {
     desde: 20,
-    hasta: 22,
-    src: "4dc15cb4",
+    hasta: 28,
+    src: "b9be40db",
     video: true,
-    inicio: 3.2,
-    pos: "50% 75%",
+    inicio: 0.6,
+    pos: "45% 45%",
   },
-  { desde: 22, hasta: 24, src: "2f41aee7", pos: "50% 55%" },
-  {
-    desde: 24,
-    hasta: 26,
-    src: "b6040b79",
-    video: true,
-    inicio: 0.4,
-    pos: "50% 45%",
-  },
-  { desde: 26, hasta: 28, src: "5d5be215", pos: "50% 62%" },
+  // Juegos
   {
     desde: 28,
-    hasta: 30,
-    src: "49e1fb00",
-    video: true,
-    inicio: 2.4,
-    pos: "50% 62%",
-  },
-  { desde: 30, hasta: 32, src: "85f09a2e", pos: "50% 62%" },
-  { desde: 32, hasta: 34, src: "243e98b1", pos: "50% 78%" },
-  { desde: 34, hasta: 36, src: "21a7c6c4", pos: "50% 52%", zoom: [1.0, 1.04] },
-  {
-    desde: 36,
-    hasta: 38,
-    src: "8e915492",
-    video: true,
-    inicio: 3.4,
-    pos: "50% 62%",
-  },
-  { desde: 38, hasta: 40, src: "45752d97", pos: "50% 45%" },
-
-  // Momentos más pausados: tomas largas, sin apuro
-  {
-    desde: 40,
-    hasta: 49,
+    hasta: 34,
     src: "49e1fb00",
     video: true,
     inicio: 1.4,
     pos: "50% 58%",
   },
-  // Paletas heladas: primero las paletas, después la sonrisa, un poco lenta
+  { desde: 34, hasta: 40, src: "n5patada", pos: "50% 62%" },
   {
-    desde: 49,
-    hasta: 52,
-    src: "b9be40db",
-    video: true,
-    inicio: 0.3,
-    pos: "50% 40%",
-  },
-  {
-    desde: 52,
-    hasta: 57,
-    src: "b9be40db",
-    video: true,
-    inicio: 3.75,
-    vel: 0.75,
-    pos: "40% 48%",
-    zoom: [1.0, 1.04],
-  },
-  {
-    desde: 57,
-    hasta: 65,
+    desde: 40,
+    hasta: 46,
     src: "4dc15cb4",
     video: true,
     inicio: 2.2,
     pos: "50% 75%",
   },
+  // 46–54: collage (ver abajo)
   {
-    desde: 65,
-    hasta: 72,
+    desde: 54,
+    hasta: 60,
+    src: "b6040b79",
+    video: true,
+    inicio: 0.4,
+    pos: "50% 45%",
+  },
+  { desde: 60, hasta: 64, src: "243e98b1", pos: "50% 78%" },
+  { desde: 64, hasta: 70, src: "21a7c6c4", pos: "50% 52%", zoom: [1.0, 1.04] },
+  // Encuentro
+  {
+    desde: 70,
+    hasta: 78,
     src: "93aa5b47",
     video: true,
     inicio: 6.6,
     pos: "45% 70%",
   },
   {
-    desde: 72,
-    hasta: 79,
+    desde: 78,
+    hasta: 84,
     src: "b6040b79",
     video: true,
     inicio: 9.9,
-    vel: 0.75,
+    vel: 0.8,
     pos: "50% 55%",
   },
   // Carrera del Picker: el festejo con el puño en alto, en cámara lenta
   {
-    desde: 79,
-    hasta: 84,
+    desde: 84,
+    hasta: 88,
     src: "8e915492",
     video: true,
-    inicio: 8.2,
+    inicio: 8.3,
     pos: "50% 62%",
   },
   {
-    desde: 84,
-    hasta: 93,
+    desde: 88,
+    hasta: 96,
     src: "8e915492",
     video: true,
     inicio: 10.34,
@@ -583,18 +550,12 @@ const tomas: Toma[] = [
     pos: "50% 58%",
     zoom: [1.0, 1.05],
   },
-  {
-    desde: 93,
-    hasta: 101,
-    src: "49e1fb00",
-    video: true,
-    inicio: 7.9,
-    vel: 0.8,
-    pos: "50% 62%",
-  },
+  // Ganadores
+  { desde: 96, hasta: 100, src: "45752d97", pos: "50% 48%" },
+  { desde: 100, hasta: 104, src: "n6fanbag", pos: "50% 48%" },
   // Todos juntos
   {
-    desde: 101,
+    desde: 104,
     hasta: FIN_TOMAS,
     src: "17103e7a",
     pos: "40% 70%",
@@ -624,8 +585,19 @@ export const FarmacityAftermovie: React.FC = () => {
         </Sequence>
       ))}
 
-      <Sequence from={4} durationInFrames={b(10) - 4}>
-        <Titulo dur={b(10) - 4} />
+      <Sequence from={b(46)} durationInFrames={b(54) - b(46)}>
+        <Collage
+          fotos={[
+            ["2082f06e", "62% 55%"],
+            ["66640518", "45% 55%"],
+            ["2f41aee7", "62% 55%"],
+          ]}
+          dur={b(54) - b(46)}
+        />
+      </Sequence>
+
+      <Sequence from={4} durationInFrames={b(8) - 4}>
+        <Titulo dur={b(8) - 4} />
       </Sequence>
 
       <Sequence from={firmasDesde}>
@@ -633,7 +605,7 @@ export const FarmacityAftermovie: React.FC = () => {
       </Sequence>
 
       <Audio
-        src={staticFile(`${DIR}musica/187.mp3`)}
+        src={staticFile(`${DIR}musica/837.mp3`)}
         trimBefore={Math.round(MUSICA_INICIO * 30)}
         volume={volumen}
       />
