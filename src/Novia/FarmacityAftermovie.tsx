@@ -16,20 +16,27 @@ import {
   useVideoConfig,
 } from "remotion";
 
-// Aftermovie de la celebración de fin de año de Farmacity (27/11, CDF
-// Ciudadela) para Humand. 9:16, 40 s. Campaña «Celebremos lo que nos une ·
-// Juntos Somos+»: colores y recursos gráficos tomados de las piezas del
-// evento. Sólo material real del evento, encuadrado (nunca estirado ni
-// retocado). Material en public/novia/farmacity/ (no va al repositorio):
+// Aftermovie de la celebración de fin de año del Centro de Distribución
+// Farmacity (27/11, Ciudadela) para Humand. 1080 × 1080, 42 s.
+// Campaña «Celebremos lo que nos une · Juntos Somos+»: colores y recursos
+// gráficos tomados de las piezas del evento. Sólo material real del evento,
+// encuadrado (nunca estirado ni retocado). Sin textos sobre la gente: sólo el
+// título de apertura (sobre el techo) y las placas finales.
+//
+// Estructura: título → recap rápido de todo (un corte cada dos tiempos) →
+// momentos más pausados, con cámara lenta en el festejo → placas de cierre.
+//
+// Material en public/novia/farmacity/ (no va al repositorio):
 //   v/*.mp4      videos de WhatsApp pasados a 30 fps y derechos
 //   crudo/*.jpg  fotos
-//   musica/617.mp3  instrumental de Mixkit (licencia libre, uso comercial)
+//   musica/801.mp3  «Feeling Happy», Mixkit (licencia libre, uso comercial)
 //   fonts/       Outfit (SIL Open Font License)
-//   logos_oscuro.png  barra de marcas (archivo de la clienta, sólo se le
-//                     quitó el fondo negro)
+//   logos_oscuro.png        barra de marcas (archivo de la clienta, sólo se
+//                           le quitó el fondo negro)
+//   lockup_celebremos.png,  firmas de la campaña (recortes de las imágenes
+//   lockup_juntos.png       que mandó, sobre su mismo fondo #EDE9E6)
 
 const DIR = "novia/farmacity/";
-export const FARMACITY_FRAMES = 1200; // 40 s a 30 fps
 
 // Colores de la campaña (muestreados de la guía visual).
 const C = {
@@ -38,15 +45,20 @@ const C = {
   turquesaClaro: "#5CC6C1",
   lila: "#CB9BD3",
   crema: "#F4F0EB",
-  fondo: "#EDE9E6",
+  fondo: "#EDE9E6", // el mismo fondo de las firmas
   texto: "#1E1E1E",
 };
 const FUENTE = '"Outfit", sans-serif';
 
-// Grilla musical: 129,2 BPM. La canción arranca en un tiempo fuerte.
-const MUSICA_INICIO = 41.717; // s dentro del tema
-const BEAT = (60 / 129.21) * 30; // cuadros por tiempo
+// Grilla musical: 140 BPM; el tema arranca a sonar en 1,5 s.
+const MUSICA_INICIO = 1.5;
+const BEAT = (60 / 140) * 30; // cuadros por tiempo
 const b = (n: number) => Math.round(n * BEAT);
+
+const FIN_TOMAS = 84; // en tiempos
+const PLACA_GRACIAS = 6; // tiempos
+const PLACA_FIRMAS = 8;
+export const FARMACITY_FRAMES = b(FIN_TOMAS + PLACA_GRACIAS + PLACA_FIRMAS);
 
 // Corrección de color pareja para todas las tomas: un poco más cálida y viva.
 const GRADO = "saturate(1.12) contrast(1.06) brightness(1.04) sepia(0.07)";
@@ -80,7 +92,9 @@ type Toma = {
   video?: boolean;
   inicio?: number; // s dentro del video
   vel?: number;
-  pos?: string; // object-position
+  // object-position: el segundo valor elige qué franja horizontal queda en
+  // el cuadrado (más alto = menos techo).
+  pos?: string;
   zoom?: [number, number];
   deriva?: [number, number]; // desplazamiento horizontal en %, para las fotos
 };
@@ -99,7 +113,7 @@ const Media: React.FC<{ t: Toma; dur: number }> = ({ t, dur }) => {
     width: "100%",
     height: "100%",
     objectFit: "cover",
-    objectPosition: t.pos ?? "50% 50%",
+    objectPosition: t.pos ?? "50% 60%",
     transform: `translateX(${x}%) scale(${z})`,
     filter: GRADO,
   };
@@ -116,58 +130,9 @@ const Media: React.FC<{ t: Toma; dur: number }> = ({ t, dur }) => {
   );
 };
 
-// Tres fotos a la vez, entrando escalonadas (juegos).
-const Triptico: React.FC<{ fotos: [string, string][]; dur: number }> = ({
-  fotos,
-  dur,
-}) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const alto = (1920 - 2 * 10) / 3;
-  return (
-    <AbsoluteFill style={{ background: C.crema }}>
-      {fotos.map(([src, pos], i) => {
-        const s = spring({
-          frame: frame - i * 3,
-          fps,
-          config: { damping: 200 },
-          durationInFrames: 10,
-        });
-        const lado = i % 2 === 0 ? -1 : 1;
-        return (
-          <div
-            key={src}
-            style={{
-              position: "absolute",
-              left: 0,
-              top: i * (alto + 10),
-              width: 1080,
-              height: alto,
-              overflow: "hidden",
-              transform: `translateX(${lado * (1 - s) * 1080}px)`,
-            }}
-          >
-            <Media
-              t={{
-                desde: 0,
-                hasta: 0,
-                src,
-                pos,
-                zoom: [1.05, 1.12],
-                deriva: [lado * -1.5, lado * 1.5],
-              }}
-              dur={dur}
-            />
-          </div>
-        );
-      })}
-    </AbsoluteFill>
-  );
-};
+// ---------- Recursos gráficos de la campaña ----------
 
-// ---------- Textos con el estilo de los banners del evento ----------
-
-// Palabra resaltada en turquesa, como «UNE» en «¡La diversión nos une!».
+// Palabra resaltada en turquesa, como «nos une» en la guía.
 const Resaltado: React.FC<{ children: React.ReactNode; p: number }> = ({
   children,
   p,
@@ -176,12 +141,12 @@ const Resaltado: React.FC<{ children: React.ReactNode; p: number }> = ({
     <span
       style={{
         position: "absolute",
-        left: -14,
-        right: -14,
+        left: -12,
+        right: -12,
         top: "12%",
         bottom: "4%",
         background: C.turquesaClaro,
-        borderRadius: 18,
+        borderRadius: 14,
         transformOrigin: "left center",
         transform: `scaleX(${p}) rotate(-1.5deg)`,
       }}
@@ -197,8 +162,8 @@ const Rayitas: React.FC<{ p: number; color: string; espejo?: boolean }> = ({
   espejo,
 }) => (
   <svg
-    width={70}
-    height={70}
+    width={60}
+    height={60}
     viewBox="0 0 70 70"
     style={{
       transform: espejo ? "scaleX(-1)" : undefined,
@@ -221,111 +186,6 @@ const Rayitas: React.FC<{ p: number; color: string; espejo?: boolean }> = ({
   </svg>
 );
 
-// Subrayado hecho a mano.
-const Subrayado: React.FC<{ p: number; ancho: number }> = ({ p, ancho }) => (
-  <svg
-    width={ancho}
-    height={30}
-    viewBox="0 0 300 30"
-    preserveAspectRatio="none"
-  >
-    <path
-      d="M6 20 C 70 8, 160 6, 294 14"
-      stroke={C.texto}
-      strokeWidth={7}
-      strokeLinecap="round"
-      fill="none"
-      pathLength={1}
-      strokeDasharray={1}
-      strokeDashoffset={1 - p}
-    />
-  </svg>
-);
-
-type Linea = { texto: string; clave?: string };
-
-// Cartel: tarjeta crema con letras grandes; entra con un resorte y se va
-// achicándose. Siempre dentro de la zona segura (270–1250 px de alto).
-const Cartel: React.FC<{
-  lineas: Linea[];
-  dur: number;
-  centroY?: number;
-  tam?: number;
-}> = ({ lineas, dur, centroY = 1040, tam = 112 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const entra = spring({ frame, fps, config: { damping: 14, mass: 0.7 } });
-  const sale = interpolate(frame, [dur - 8, dur], [1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const resalta = interpolate(frame, [6, 16], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const rayas = interpolate(frame, [10, 20], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  return (
-    <AbsoluteFill>
-      <div
-        style={{
-          position: "absolute",
-          left: 60,
-          right: 60,
-          top: centroY,
-          transform: `translateY(-50%) scale(${(0.85 + 0.15 * entra) * (0.92 + 0.08 * sale)})`,
-          opacity: Math.min(entra * 1.4, 1) * sale,
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
-        <div
-          style={{
-            position: "relative",
-            background: C.crema,
-            borderRadius: 44,
-            padding: "34px 54px 40px",
-            boxShadow: "0 18px 50px rgba(0,0,0,0.28)",
-            fontFamily: FUENTE,
-            fontWeight: 900,
-            fontSize: tam,
-            lineHeight: 1.02,
-            letterSpacing: -1,
-            color: C.texto,
-            textAlign: "center",
-            textTransform: "uppercase",
-          }}
-        >
-          <div style={{ position: "absolute", left: -18, top: -30 }}>
-            <Rayitas p={rayas} color={C.naranja} espejo />
-          </div>
-          <div style={{ position: "absolute", right: -22, top: -34 }}>
-            <Rayitas p={rayas} color={C.texto} />
-          </div>
-          {lineas.map((l, i) => {
-            const [antes, despues] = l.clave
-              ? l.texto.split(l.clave)
-              : [l.texto, ""];
-            return (
-              <div
-                key={i}
-                style={{ whiteSpace: "nowrap", marginTop: i ? 8 : 0 }}
-              >
-                {pintarSignos(antes)}
-                {l.clave ? <Resaltado p={resalta}>{l.clave}</Resaltado> : null}
-                {pintarSignos(despues)}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
 // «¡» y «!» en naranja, como en los banners.
 const pintarSignos = (s: string) =>
   s.split(/([¡!])/).map((parte, i) =>
@@ -337,104 +197,6 @@ const pintarSignos = (s: string) =>
       <React.Fragment key={i}>{parte}</React.Fragment>
     ),
   );
-
-// Título de apertura, palabra por palabra.
-const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const palabras = ["Celebremos", "una", "vez", "más"];
-  const sale = interpolate(frame, [dur - 8, dur], [1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const tarjeta = spring({
-    frame,
-    fps,
-    config: { damping: 200 },
-    durationInFrames: 12,
-  });
-  const resalta = interpolate(frame, [30, 42], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const sub = interpolate(frame, [38, 54], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const aparece = (i: number) =>
-    spring({
-      frame: frame - 4 - i * 5,
-      fps,
-      config: { damping: 15, mass: 0.6 },
-    });
-  const palabra = (txt: string, i: number) => {
-    const s = aparece(i);
-    return (
-      <span
-        key={txt + i}
-        style={{
-          display: "inline-block",
-          marginRight: 22,
-          opacity: Math.min(1, s * 1.5),
-          transform: `translateY(${(1 - s) * 40}px)`,
-        }}
-      >
-        {txt}
-      </span>
-    );
-  };
-  return (
-    <AbsoluteFill>
-      <div
-        style={{
-          position: "absolute",
-          left: 70,
-          right: 70,
-          top: 1000,
-          transform: `translateY(-50%) translateY(${(1 - tarjeta) * 60}px)`,
-          opacity: tarjeta * sale,
-          background: C.crema,
-          borderRadius: 44,
-          padding: "40px 50px 34px",
-          boxShadow: "0 18px 50px rgba(0,0,0,0.28)",
-          fontFamily: FUENTE,
-          color: C.texto,
-          textAlign: "center",
-        }}
-      >
-        <div style={{ fontWeight: 700, fontSize: 68, lineHeight: 1.1 }}>
-          {palabras.map(palabra)}
-        </div>
-        <div style={{ fontWeight: 800, fontSize: 92, lineHeight: 1.15 }}>
-          {palabra("lo", 4)}
-          {palabra("que", 5)}
-          <span
-            style={{
-              display: "inline-block",
-              opacity: Math.min(1, aparece(6) * 1.5),
-              transform: `translateY(${(1 - aparece(6)) * 40}px)`,
-            }}
-          >
-            <Resaltado p={resalta}>nos une</Resaltado>
-            <span style={{ color: C.texto }}>.</span>
-          </span>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            marginRight: 40,
-          }}
-        >
-          <Subrayado p={sub} ancho={330} />
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-// ---------- Cierre ----------
 
 const Asterisco: React.FC<{
   color: string;
@@ -459,134 +221,301 @@ const Asterisco: React.FC<{
   </svg>
 );
 
-const Cierre: React.FC<{ dur: number }> = ({ dur }) => {
+// Fondo de las placas: crema con la nube turquesa y la forma naranja.
+const FondoMarca: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const entra = interpolate(frame, [0, 14], [0, 1], {
-    extrapolateRight: "clamp",
-  });
   const formas = spring({
     frame,
     fps,
     config: { damping: 200 },
-    durationInFrames: 24,
+    durationInFrames: 20,
   });
-  const t1 = spring({
-    frame: frame - 8,
-    fps,
-    config: { damping: 200 },
-    durationInFrames: 16,
-  });
-  const logos = spring({
-    frame: frame - 40,
-    fps,
-    config: { damping: 200 },
-    durationInFrames: 18,
-  });
-  const flota = Math.sin(frame / 18) * 8;
+  const flota = Math.sin(frame / 18) * 6;
   const gira = frame * 0.6;
-  const fin = interpolate(frame, [dur - 18, dur], [1, 0], {
+  return (
+    <AbsoluteFill style={{ background: C.fondo }}>
+      <svg
+        width={1080}
+        height={1080}
+        viewBox="0 0 1080 1080"
+        style={{ position: "absolute", inset: 0 }}
+      >
+        <path
+          d="M0 0 H520 C 505 80, 440 105, 385 92 C 355 152, 275 172, 228 138 C 192 205, 98 218, 56 178 C 42 226, 16 246, 0 246 Z"
+          fill={C.turquesa}
+          transform={`translate(${(formas - 1) * 300} ${(formas - 1) * 220 + flota})`}
+        />
+        <path
+          d="M1080 1080 H600 C 628 1000, 708 975, 760 995 C 800 928, 892 908, 940 950 C 980 878, 1050 866, 1080 896 Z"
+          fill={C.naranja}
+          transform={`translate(${(1 - formas) * 300} ${(1 - formas) * 220 - flota})`}
+        />
+      </svg>
+      <div
+        style={{
+          position: "absolute",
+          left: 96,
+          top: 205,
+          width: 76,
+          height: 76,
+          borderRadius: 38,
+          background: C.lila,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transform: `scale(${formas}) rotate(${gira}deg)`,
+        }}
+      >
+        <Asterisco color="#FFFFFF" tam={48} relleno />
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          right: 70,
+          top: 760,
+          transform: `scale(${formas}) rotate(${-gira}deg)`,
+        }}
+      >
+        <Asterisco color={C.turquesa} tam={104} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- Apertura ----------
+
+// «Una vez más celebramos lo que nos une», palabra por palabra, sobre el
+// techo del galpón (arriba), sin tapar a la gente.
+const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const sale = interpolate(frame, [dur - 8, dur], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const tarjeta = spring({
+    frame,
+    fps,
+    config: { damping: 200 },
+    durationInFrames: 12,
+  });
+  const resalta = interpolate(frame, [34, 46], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const rayas = interpolate(frame, [42, 54], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const lugar = spring({
+    frame: frame - 48,
+    fps,
+    config: { damping: 200 },
+    durationInFrames: 14,
+  });
+  const aparece = (i: number) =>
+    spring({
+      frame: frame - 4 - i * 4,
+      fps,
+      config: { damping: 15, mass: 0.6 },
+    });
+  const palabra = (txt: React.ReactNode, i: number, ultima = false) => {
+    const s = aparece(i);
+    return (
+      <span
+        key={i}
+        style={{
+          display: "inline-block",
+          marginRight: ultima ? 0 : 18,
+          opacity: Math.min(1, s * 1.5),
+          transform: `translateY(${(1 - s) * 34}px)`,
+        }}
+      >
+        {txt}
+      </span>
+    );
+  };
+  return (
+    <AbsoluteFill>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 70,
+          display: "flex",
+          justifyContent: "center",
+          opacity: tarjeta * sale,
+          transform: `translateY(${(1 - tarjeta) * -40}px)`,
+        }}
+      >
+        <div
+          style={{
+            position: "relative",
+            background: C.crema,
+            borderRadius: 40,
+            padding: "30px 48px 28px",
+            boxShadow: "0 16px 44px rgba(0,0,0,0.28)",
+            fontFamily: FUENTE,
+            color: C.texto,
+            textAlign: "center",
+          }}
+        >
+          <div style={{ position: "absolute", right: -18, top: -26 }}>
+            <Rayitas p={rayas} color={C.texto} />
+          </div>
+          <div style={{ fontWeight: 700, fontSize: 56, lineHeight: 1.12 }}>
+            {["Una", "vez", "más", "celebramos"].map((w, i) =>
+              palabra(w, i, i === 3),
+            )}
+          </div>
+          <div style={{ fontWeight: 800, fontSize: 74, lineHeight: 1.18 }}>
+            {palabra("lo", 4)}
+            {palabra("que", 5)}
+            {palabra(<Resaltado p={resalta}>nos une</Resaltado>, 6, true)}
+          </div>
+          <div
+            style={{
+              marginTop: 14,
+              fontWeight: 600,
+              fontSize: 34,
+              letterSpacing: 0.5,
+              color: C.naranja,
+              opacity: lugar,
+              transform: `translateY(${(1 - lugar) * 16}px)`,
+            }}
+          >
+            Centro de Distribución Farmacity
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- Cierre ----------
+
+const PlacaGracias: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t1 = spring({
+    frame: frame - 4,
+    fps,
+    config: { damping: 200 },
+    durationInFrames: 14,
+  });
+  const t2 = spring({ frame: frame - 18, fps, config: { damping: 13 } });
+  const resalta = interpolate(frame, [26, 36], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const rayas = interpolate(frame, [30, 40], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   return (
-    <AbsoluteFill style={{ background: C.fondo, opacity: entra }}>
-      <AbsoluteFill style={{ opacity: fin }}>
-        {/* Nube turquesa arriba a la izquierda y forma naranja abajo a la derecha */}
-        <svg
-          width={1080}
-          height={1920}
-          viewBox="0 0 1080 1920"
-          style={{ position: "absolute", inset: 0 }}
-        >
-          <path
-            d="M0 0 H760 C 740 120, 640 150, 560 130 C 520 220, 400 250, 330 200 C 280 300, 140 320, 80 260 C 60 330, 20 360, 0 360 Z"
-            fill={C.turquesa}
-            transform={`translate(${(formas - 1) * 400} ${(formas - 1) * 300 + flota})`}
-          />
-          <path
-            d="M1080 1920 H260 C 300 1800, 420 1760, 500 1790 C 560 1690, 700 1660, 770 1720 C 830 1610, 980 1590, 1040 1650 C 1060 1600, 1070 1580, 1080 1570 Z"
-            fill={C.naranja}
-            transform={`translate(${(1 - formas) * 400} ${(1 - formas) * 300 - flota})`}
-          />
-        </svg>
+    <AbsoluteFill>
+      <FondoMarca />
+      <div
+        style={{
+          position: "absolute",
+          left: 60,
+          right: 60,
+          top: 330,
+          textAlign: "center",
+          fontFamily: FUENTE,
+          color: C.texto,
+        }}
+      >
         <div
           style={{
-            position: "absolute",
-            left: 150,
-            top: 300,
-            width: 110,
-            height: 110,
-            borderRadius: 55,
-            background: C.lila,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            transform: `scale(${formas}) rotate(${gira}deg)`,
+            fontWeight: 700,
+            fontSize: 60,
+            lineHeight: 1.15,
+            opacity: t1,
+            transform: `translateY(${(1 - t1) * 30}px)`,
           }}
         >
-          <Asterisco color="#FFFFFF" tam={70} relleno />
+          Gracias por ser parte
+          <br />
+          de un gran año.
         </div>
         <div
           style={{
-            position: "absolute",
-            right: 90,
-            top: 1440,
-            transform: `scale(${formas}) rotate(${-gira}deg)`,
+            marginTop: 50,
+            display: "inline-block",
+            position: "relative",
+            fontWeight: 900,
+            fontSize: 90,
+            lineHeight: 1,
+            textTransform: "uppercase",
+            opacity: Math.min(1, t2 * 1.4),
+            transform: `scale(${0.85 + 0.15 * t2})`,
           }}
         >
-          <Asterisco color={C.turquesa} tam={150} />
-        </div>
-
-        <div
-          style={{
-            position: "absolute",
-            left: 60,
-            right: 60,
-            top: 560,
-            textAlign: "center",
-            fontFamily: FUENTE,
-            color: C.texto,
-          }}
-        >
-          <div
-            style={{
-              fontWeight: 700,
-              fontSize: 70,
-              lineHeight: 1.15,
-              opacity: t1,
-              transform: `translateY(${(1 - t1) * 40}px)`,
-            }}
-          >
-            Gracias por ser parte
-            <br />
-            de un gran año.
+          <div style={{ position: "absolute", left: -56, top: -30 }}>
+            <Rayitas p={rayas} color={C.naranja} espejo />
           </div>
+          <div style={{ position: "absolute", right: -56, top: -34 }}>
+            <Rayitas p={rayas} color={C.texto} />
+          </div>
+          {pintarSignos("¡Vamos por ")}
+          <Resaltado p={resalta}>más</Resaltado>
+          {pintarSignos("!")}
         </div>
-        <Sequence from={22} layout="none">
-          <Cartel
-            lineas={[{ texto: "¡Vamos" }, { texto: "por más!", clave: "más" }]}
-            dur={dur + 30}
-            centroY={1000}
-            tam={124}
-          />
-        </Sequence>
-        <div
-          style={{
-            position: "absolute",
-            left: 90,
-            right: 90,
-            top: 1200,
-            display: "flex",
-            justifyContent: "center",
-            opacity: logos,
-            transform: `translateY(${(1 - logos) * 30}px)`,
-          }}
-        >
-          <Img
-            src={staticFile(`${DIR}logos_oscuro.png`)}
-            style={{ width: 860, height: "auto" }}
-          />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// Las firmas de la campaña tal cual las mandó la clienta, más la barra de
+// marcas. Van sobre su mismo color de fondo.
+const PlacaFirmas: React.FC<{ dur: number }> = ({ dur }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const ap = (d: number) =>
+    spring({
+      frame: frame - d,
+      fps,
+      config: { damping: 200 },
+      durationInFrames: 16,
+    });
+  const fin = interpolate(frame, [dur - 16, dur], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const bloque = (d: number): React.CSSProperties => ({
+    display: "flex",
+    justifyContent: "center",
+    opacity: ap(d),
+    transform: `translateY(${(1 - ap(d)) * 26}px)`,
+  });
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <AbsoluteFill style={{ opacity: fin }}>
+        <FondoMarca />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 330 }}>
+          <div style={bloque(2)}>
+            <Img
+              src={staticFile(`${DIR}lockup_celebremos.png`)}
+              style={{ width: 820, height: "auto" }}
+            />
+          </div>
+          <div style={{ ...bloque(10), marginTop: 34 }}>
+            <Img
+              src={staticFile(`${DIR}lockup_juntos.png`)}
+              style={{ width: 520, height: "auto" }}
+            />
+          </div>
+          <div style={{ ...bloque(22), marginTop: 120 }}>
+            <Img
+              src={staticFile(`${DIR}logos_oscuro.png`)}
+              style={{ width: 740, height: "auto" }}
+            />
+          </div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -596,108 +525,159 @@ const Cierre: React.FC<{ dur: number }> = ({ dur }) => {
 // ---------- Montaje ----------
 
 const tomas: Toma[] = [
-  // 0–4,6 s · Apertura: el galpón lleno, con los banderines
+  // Apertura: el galpón lleno, con los banderines; el título va sobre el techo
   {
     desde: 0,
     hasta: 10,
     src: "210783b7",
     video: true,
     inicio: 4.6,
+    pos: "50% 30%",
     zoom: [1.12, 1.02],
   },
-  // 4,6–10 s · Ambientación y llegada
-  { desde: 10, hasta: 14, src: "ce942ee9", video: true, inicio: 3.6 },
+
+  // Recap rápido: un corte cada dos tiempos, todo lo que pasó
+  { desde: 10, hasta: 12, src: "2082f06e", pos: "50% 68%", deriva: [-2, 2] },
   {
-    desde: 14,
-    hasta: 17,
+    desde: 12,
+    hasta: 14,
     src: "210783b7",
     video: true,
     inicio: 0.2,
-    pos: "50% 30%",
+    pos: "50% 45%",
   },
-  { desde: 17, hasta: 20, src: "b9be40db", video: true, inicio: 3.6 },
-  { desde: 20, hasta: 22, src: "b6040b79", video: true, inicio: 12.2 },
-  // 10–24 s · Juegos
+  { desde: 14, hasta: 16, src: "66640518", pos: "50% 60%", deriva: [2, -2] },
   {
-    desde: 22,
-    hasta: 25,
-    src: "49e1fb00",
+    desde: 16,
+    hasta: 18,
+    src: "b9be40db",
     video: true,
-    inicio: 1.6,
-    vel: 1.15,
+    inicio: 3.6,
+    pos: "50% 62%",
   },
-  { desde: 25, hasta: 27, src: "2082f06e", pos: "70% 50%", deriva: [-2, 2] },
+  { desde: 18, hasta: 20, src: "38c2caa5", pos: "50% 62%", deriva: [-2, 2] },
   {
-    desde: 27,
-    hasta: 30,
+    desde: 20,
+    hasta: 22,
     src: "4dc15cb4",
     video: true,
-    inicio: 2.6,
-    vel: 1.15,
+    inicio: 3.2,
+    pos: "50% 75%",
   },
-  { desde: 30, hasta: 32, src: "66640518", pos: "55% 50%", deriva: [2, -2] },
-  { desde: 32, hasta: 35, src: "b6040b79", video: true, inicio: 0.4, vel: 1.2 },
-  // 35–39: tríptico (ver abajo)
+  { desde: 22, hasta: 24, src: "2f41aee7", pos: "50% 55%", deriva: [2, -2] },
   {
-    desde: 39,
-    hasta: 42,
+    desde: 24,
+    hasta: 26,
+    src: "b6040b79",
+    video: true,
+    inicio: 0.4,
+    pos: "50% 45%",
+  },
+  { desde: 26, hasta: 28, src: "5d5be215", pos: "50% 62%", deriva: [-2, 2] },
+  {
+    desde: 28,
+    hasta: 30,
     src: "49e1fb00",
     video: true,
-    inicio: 8.0,
-    vel: 1.15,
+    inicio: 2.4,
+    pos: "50% 62%",
   },
-  { desde: 42, hasta: 44, src: "5d5be215", pos: "45% 50%", deriva: [-2, 2] },
-  // Carrera del Picker: termina con el puño en alto, en cámara lenta
-  { desde: 44, hasta: 49, src: "8e915492", video: true, inicio: 8.2 },
+  { desde: 30, hasta: 32, src: "85f09a2e", pos: "50% 62%", deriva: [2, -2] },
+  { desde: 32, hasta: 34, src: "243e98b1", pos: "50% 78%", deriva: [-2, 2] },
+  { desde: 34, hasta: 36, src: "21a7c6c4", pos: "50% 52%", zoom: [1.0, 1.06] },
   {
-    desde: 49,
-    hasta: 52,
+    desde: 36,
+    hasta: 38,
     src: "8e915492",
     video: true,
-    inicio: 10.5,
-    vel: 0.5,
+    inicio: 3.4,
+    pos: "50% 62%",
   },
-  // 24–33 s · Encuentro y premios
+  { desde: 38, hasta: 40, src: "45752d97", pos: "50% 45%", deriva: [2, -2] },
+
+  // Momentos más pausados
   {
-    desde: 52,
-    hasta: 56,
+    desde: 40,
+    hasta: 47,
+    src: "49e1fb00",
+    video: true,
+    inicio: 1.4,
+    pos: "50% 58%",
+  },
+  {
+    desde: 47,
+    hasta: 53,
+    src: "4dc15cb4",
+    video: true,
+    inicio: 2.2,
+    pos: "50% 75%",
+  },
+  {
+    desde: 53,
+    hasta: 58,
     src: "93aa5b47",
     video: true,
     inicio: 6.6,
-    pos: "45% 50%",
-  },
-  { desde: 56, hasta: 61, src: "45752d97", pos: "50% 45%", zoom: [1.02, 1.12] },
-  { desde: 61, hasta: 66, src: "21a7c6c4", pos: "50% 40%", zoom: [1.0, 1.1] },
-  {
-    desde: 66,
-    hasta: 69,
-    src: "243e98b1",
-    pos: "45% 60%",
-    deriva: [1.5, -1.5],
+    pos: "45% 70%",
   },
   {
-    desde: 69,
-    hasta: 72,
+    desde: 58,
+    hasta: 63,
     src: "b6040b79",
     video: true,
-    inicio: 9.1,
-    vel: 0.75,
+    inicio: 9.9,
+    vel: 0.7,
+    pos: "50% 55%",
   },
-  // 33–37 s · Todos juntos
-  { desde: 72, hasta: 80, src: "17103e7a", pos: "40% 50%", zoom: [1.16, 1.02] },
+  // Carrera del Picker: el festejo con el puño en alto, en cámara lenta
+  {
+    desde: 63,
+    hasta: 68,
+    src: "8e915492",
+    video: true,
+    inicio: 8.2,
+    pos: "50% 62%",
+  },
+  {
+    desde: 68,
+    hasta: 74,
+    src: "8e915492",
+    video: true,
+    inicio: 10.34,
+    vel: 0.4,
+    pos: "50% 58%",
+    zoom: [1.04, 1.12],
+  },
+  {
+    desde: 74,
+    hasta: 79,
+    src: "49e1fb00",
+    video: true,
+    inicio: 7.9,
+    vel: 0.8,
+    pos: "50% 62%",
+  },
+  // Todos juntos
+  {
+    desde: 79,
+    hasta: FIN_TOMAS,
+    src: "17103e7a",
+    pos: "40% 70%",
+    zoom: [1.14, 1.02],
+  },
 ];
-
-const CIERRE_DESDE = b(80);
 
 export const FarmacityAftermovie: React.FC = () => {
   cargarFuentes();
   const frame = useCurrentFrame();
   const volumen = interpolate(
     frame,
-    [0, 10, FARMACITY_FRAMES - 75, FARMACITY_FRAMES - 5],
+    [0, 6, FARMACITY_FRAMES - 70, FARMACITY_FRAMES - 4],
     [0, 0.9, 0.9, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
+  const graciasDesde = b(FIN_TOMAS);
+  const firmasDesde = b(FIN_TOMAS + PLACA_GRACIAS);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {tomas.map((t) => (
@@ -709,61 +689,23 @@ export const FarmacityAftermovie: React.FC = () => {
           <Media t={t} dur={b(t.hasta) - b(t.desde)} />
         </Sequence>
       ))}
-      <Sequence from={b(35)} durationInFrames={b(39) - b(35)}>
-        <Triptico
-          fotos={[
-            ["2f41aee7", "50% 45%"],
-            ["38c2caa5", "50% 55%"],
-            ["85f09a2e", "50% 60%"],
-          ]}
-          dur={b(39) - b(35)}
-        />
+
+      <Sequence from={4} durationInFrames={b(10) - 4}>
+        <Titulo dur={b(10) - 4} />
       </Sequence>
 
-      {/* Textos */}
-      <Sequence from={6} durationInFrames={b(10) - 6}>
-        <Titulo dur={b(10) - 6} />
+      <Sequence
+        from={graciasDesde}
+        durationInFrames={firmasDesde - graciasDesde}
+      >
+        <PlacaGracias />
       </Sequence>
-      <Sequence from={b(14)} durationInFrames={b(22) - b(14)}>
-        <Cartel
-          lineas={[{ texto: "¡Compartimos!", clave: "Compartimos" }]}
-          dur={b(22) - b(14)}
-          tam={104}
-        />
-      </Sequence>
-      <Sequence from={b(24)} durationInFrames={b(34) - b(24)}>
-        <Cartel
-          lineas={[
-            { texto: "¡Nos" },
-            { texto: "divertimos!", clave: "divertimos" },
-          ]}
-          dur={b(34) - b(24)}
-        />
-      </Sequence>
-      <Sequence from={b(57)} durationInFrames={b(68) - b(57)}>
-        <Cartel
-          lineas={[
-            { texto: "¡Celebramos" },
-            { texto: "juntos!", clave: "juntos" },
-          ]}
-          dur={b(68) - b(57)}
-          centroY={420}
-        />
-      </Sequence>
-      <Sequence from={b(73)} durationInFrames={b(80) - b(73)}>
-        <Cartel
-          lineas={[{ texto: "¡Juntos" }, { texto: "somos más!", clave: "más" }]}
-          dur={b(80) - b(73) + 10}
-          tam={124}
-        />
-      </Sequence>
-
-      <Sequence from={CIERRE_DESDE - 8}>
-        <Cierre dur={FARMACITY_FRAMES - CIERRE_DESDE + 8} />
+      <Sequence from={firmasDesde}>
+        <PlacaFirmas dur={FARMACITY_FRAMES - firmasDesde} />
       </Sequence>
 
       <Audio
-        src={staticFile(`${DIR}musica/617.mp3`)}
+        src={staticFile(`${DIR}musica/801.mp3`)}
         trimBefore={Math.round(MUSICA_INICIO * 30)}
         volume={volumen}
       />
