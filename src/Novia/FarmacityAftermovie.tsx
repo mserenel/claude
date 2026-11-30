@@ -17,7 +17,7 @@ import {
 } from "remotion";
 
 // Aftermovie de la celebración de fin de año del Centro de Distribución
-// Farmacity (27/11, Ciudadela) para Humand. 1080 × 1080, 42 s.
+// Farmacity (27/11, Ciudadela) para Humand. 1080 × 1080, 60 s.
 // Campaña «Celebremos lo que nos une · Juntos Somos+»: colores y recursos
 // gráficos tomados de las piezas del evento. Sólo material real del evento,
 // encuadrado (nunca estirado ni retocado). Sin textos sobre la gente: sólo el
@@ -28,9 +28,11 @@ import {
 // las firmas de la campaña.
 //
 // Material en public/novia/farmacity/ (no va al repositorio):
-//   v/*.mp4      videos de WhatsApp pasados a 30 fps y derechos
+//   v/*.mp4      videos de WhatsApp pasados a 30 fps, derechos y escalados
+//                a 1080 px de ancho (lanczos + un poco de nitidez)
 //   crudo/*.jpg  fotos
-//   musica/801.mp3  «Feeling Happy», Mixkit (licencia libre, uso comercial)
+//   musica/187.mp3  instrumental de Mixkit (licencia libre, uso comercial;
+//                provisoria hasta que la clienta elija tema)
 //   fonts/       Outfit (SIL Open Font License)
 //   logos_oscuro.png        barra de marcas (archivo de la clienta, sólo se
 //                           le quitó el fondo negro)
@@ -51,13 +53,13 @@ const C = {
 };
 const FUENTE = '"Outfit", sans-serif';
 
-// Grilla musical: 140 BPM; el tema arranca a sonar en 1,5 s.
-const MUSICA_INICIO = 1.5;
-const BEAT = (60 / 140) * 30; // cuadros por tiempo
+// Grilla musical: 120,9 BPM; se usa el tema desde 26,4 s (crece de a poco).
+const MUSICA_INICIO = 26.406;
+const BEAT = (60 / 120.9) * 30; // cuadros por tiempo
 const b = (n: number) => Math.round(n * BEAT);
 
-const FIN_TOMAS = 84; // en tiempos
-const PLACA_FIRMAS = 8; // tiempos
+const FIN_TOMAS = 111; // en tiempos
+const PLACA_FIRMAS = 12; // tiempos
 export const FARMACITY_FRAMES = b(FIN_TOMAS + PLACA_FIRMAS);
 
 // Corrección de color pareja para todas las tomas: un poco más cálida y viva.
@@ -101,7 +103,7 @@ type Toma = {
 
 const Media: React.FC<{ t: Toma; dur: number }> = ({ t, dur }) => {
   const frame = useCurrentFrame();
-  const [z0, z1] = t.zoom ?? (t.video ? [1.02, 1.07] : [1.04, 1.12]);
+  const [z0, z1] = t.zoom ?? (t.video ? [1.0, 1.03] : [1.0, 1.05]);
   const p = interpolate(frame, [0, dur], [0, 1], {
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.quad),
@@ -447,11 +449,11 @@ const tomas: Toma[] = [
     video: true,
     inicio: 4.6,
     pos: "50% 30%",
-    zoom: [1.12, 1.02],
+    zoom: [1.06, 1.0],
   },
 
   // Recap rápido: un corte cada dos tiempos, todo lo que pasó
-  { desde: 10, hasta: 12, src: "2082f06e", pos: "50% 68%", deriva: [-2, 2] },
+  { desde: 10, hasta: 12, src: "2082f06e", pos: "50% 68%" },
   {
     desde: 12,
     hasta: 14,
@@ -460,16 +462,16 @@ const tomas: Toma[] = [
     inicio: 0.2,
     pos: "50% 45%",
   },
-  { desde: 14, hasta: 16, src: "66640518", pos: "50% 60%", deriva: [2, -2] },
+  { desde: 14, hasta: 16, src: "66640518", pos: "50% 60%" },
   {
     desde: 16,
     hasta: 18,
     src: "b9be40db",
     video: true,
-    inicio: 3.6,
-    pos: "50% 62%",
+    inicio: 0.2,
+    pos: "50% 45%",
   },
-  { desde: 18, hasta: 20, src: "38c2caa5", pos: "50% 62%", deriva: [-2, 2] },
+  { desde: 18, hasta: 20, src: "38c2caa5", pos: "50% 62%" },
   {
     desde: 20,
     hasta: 22,
@@ -478,7 +480,7 @@ const tomas: Toma[] = [
     inicio: 3.2,
     pos: "50% 75%",
   },
-  { desde: 22, hasta: 24, src: "2f41aee7", pos: "50% 55%", deriva: [2, -2] },
+  { desde: 22, hasta: 24, src: "2f41aee7", pos: "50% 55%" },
   {
     desde: 24,
     hasta: 26,
@@ -487,7 +489,7 @@ const tomas: Toma[] = [
     inicio: 0.4,
     pos: "50% 45%",
   },
-  { desde: 26, hasta: 28, src: "5d5be215", pos: "50% 62%", deriva: [-2, 2] },
+  { desde: 26, hasta: 28, src: "5d5be215", pos: "50% 62%" },
   {
     desde: 28,
     hasta: 30,
@@ -496,9 +498,9 @@ const tomas: Toma[] = [
     inicio: 2.4,
     pos: "50% 62%",
   },
-  { desde: 30, hasta: 32, src: "85f09a2e", pos: "50% 62%", deriva: [2, -2] },
-  { desde: 32, hasta: 34, src: "243e98b1", pos: "50% 78%", deriva: [-2, 2] },
-  { desde: 34, hasta: 36, src: "21a7c6c4", pos: "50% 52%", zoom: [1.0, 1.06] },
+  { desde: 30, hasta: 32, src: "85f09a2e", pos: "50% 62%" },
+  { desde: 32, hasta: 34, src: "243e98b1", pos: "50% 78%" },
+  { desde: 34, hasta: 36, src: "21a7c6c4", pos: "50% 52%", zoom: [1.0, 1.04] },
   {
     desde: 36,
     hasta: 38,
@@ -507,64 +509,83 @@ const tomas: Toma[] = [
     inicio: 3.4,
     pos: "50% 62%",
   },
-  { desde: 38, hasta: 40, src: "45752d97", pos: "50% 45%", deriva: [2, -2] },
+  { desde: 38, hasta: 40, src: "45752d97", pos: "50% 45%" },
 
-  // Momentos más pausados
+  // Momentos más pausados: tomas largas, sin apuro
   {
     desde: 40,
-    hasta: 47,
+    hasta: 49,
     src: "49e1fb00",
     video: true,
     inicio: 1.4,
     pos: "50% 58%",
   },
+  // Paletas heladas: primero las paletas, después la sonrisa, un poco lenta
   {
-    desde: 47,
-    hasta: 53,
+    desde: 49,
+    hasta: 52,
+    src: "b9be40db",
+    video: true,
+    inicio: 0.3,
+    pos: "50% 40%",
+  },
+  {
+    desde: 52,
+    hasta: 57,
+    src: "b9be40db",
+    video: true,
+    inicio: 3.75,
+    vel: 0.75,
+    pos: "40% 48%",
+    zoom: [1.0, 1.04],
+  },
+  {
+    desde: 57,
+    hasta: 65,
     src: "4dc15cb4",
     video: true,
     inicio: 2.2,
     pos: "50% 75%",
   },
   {
-    desde: 53,
-    hasta: 58,
+    desde: 65,
+    hasta: 72,
     src: "93aa5b47",
     video: true,
     inicio: 6.6,
     pos: "45% 70%",
   },
   {
-    desde: 58,
-    hasta: 63,
+    desde: 72,
+    hasta: 79,
     src: "b6040b79",
     video: true,
     inicio: 9.9,
-    vel: 0.7,
+    vel: 0.75,
     pos: "50% 55%",
   },
   // Carrera del Picker: el festejo con el puño en alto, en cámara lenta
   {
-    desde: 63,
-    hasta: 68,
+    desde: 79,
+    hasta: 84,
     src: "8e915492",
     video: true,
     inicio: 8.2,
     pos: "50% 62%",
   },
   {
-    desde: 68,
-    hasta: 74,
+    desde: 84,
+    hasta: 93,
     src: "8e915492",
     video: true,
     inicio: 10.34,
     vel: 0.4,
     pos: "50% 58%",
-    zoom: [1.04, 1.12],
+    zoom: [1.0, 1.05],
   },
   {
-    desde: 74,
-    hasta: 79,
+    desde: 93,
+    hasta: 101,
     src: "49e1fb00",
     video: true,
     inicio: 7.9,
@@ -573,11 +594,11 @@ const tomas: Toma[] = [
   },
   // Todos juntos
   {
-    desde: 79,
+    desde: 101,
     hasta: FIN_TOMAS,
     src: "17103e7a",
     pos: "40% 70%",
-    zoom: [1.14, 1.02],
+    zoom: [1.08, 1.0],
   },
 ];
 
@@ -612,7 +633,7 @@ export const FarmacityAftermovie: React.FC = () => {
       </Sequence>
 
       <Audio
-        src={staticFile(`${DIR}musica/801.mp3`)}
+        src={staticFile(`${DIR}musica/187.mp3`)}
         trimBefore={Math.round(MUSICA_INICIO * 30)}
         volume={volumen}
       />
