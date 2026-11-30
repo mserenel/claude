@@ -24,7 +24,8 @@ import {
 // título de apertura (sobre el techo) y las placas finales.
 //
 // Estructura: título → recap rápido de todo (un corte cada dos tiempos) →
-// momentos más pausados, con cámara lenta en el festejo → placas de cierre.
+// momentos más pausados, con cámara lenta en el festejo → placa final con
+// las firmas de la campaña.
 //
 // Material en public/novia/farmacity/ (no va al repositorio):
 //   v/*.mp4      videos de WhatsApp pasados a 30 fps y derechos
@@ -56,9 +57,8 @@ const BEAT = (60 / 140) * 30; // cuadros por tiempo
 const b = (n: number) => Math.round(n * BEAT);
 
 const FIN_TOMAS = 84; // en tiempos
-const PLACA_GRACIAS = 6; // tiempos
-const PLACA_FIRMAS = 8;
-export const FARMACITY_FRAMES = b(FIN_TOMAS + PLACA_GRACIAS + PLACA_FIRMAS);
+const PLACA_FIRMAS = 8; // tiempos
+export const FARMACITY_FRAMES = b(FIN_TOMAS + PLACA_FIRMAS);
 
 // Corrección de color pareja para todas las tomas: un poco más cálida y viva.
 const GRADO = "saturate(1.12) contrast(1.06) brightness(1.04) sepia(0.07)";
@@ -185,18 +185,6 @@ const Rayitas: React.FC<{ p: number; color: string; espejo?: boolean }> = ({
     ))}
   </svg>
 );
-
-// «¡» y «!» en naranja, como en los banners.
-const pintarSignos = (s: string) =>
-  s.split(/([¡!])/).map((parte, i) =>
-    parte === "¡" || parte === "!" ? (
-      <span key={i} style={{ color: C.naranja }}>
-        {parte}
-      </span>
-    ) : (
-      <React.Fragment key={i}>{parte}</React.Fragment>
-    ),
-  );
 
 const Asterisco: React.FC<{
   color: string;
@@ -396,80 +384,6 @@ const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 // ---------- Cierre ----------
-
-const PlacaGracias: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t1 = spring({
-    frame: frame - 4,
-    fps,
-    config: { damping: 200 },
-    durationInFrames: 14,
-  });
-  const t2 = spring({ frame: frame - 18, fps, config: { damping: 13 } });
-  const resalta = interpolate(frame, [26, 36], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.out(Easing.cubic),
-  });
-  const rayas = interpolate(frame, [30, 40], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  return (
-    <AbsoluteFill>
-      <FondoMarca />
-      <div
-        style={{
-          position: "absolute",
-          left: 60,
-          right: 60,
-          top: 330,
-          textAlign: "center",
-          fontFamily: FUENTE,
-          color: C.texto,
-        }}
-      >
-        <div
-          style={{
-            fontWeight: 700,
-            fontSize: 60,
-            lineHeight: 1.15,
-            opacity: t1,
-            transform: `translateY(${(1 - t1) * 30}px)`,
-          }}
-        >
-          Gracias por ser parte
-          <br />
-          de un gran año.
-        </div>
-        <div
-          style={{
-            marginTop: 50,
-            display: "inline-block",
-            position: "relative",
-            fontWeight: 900,
-            fontSize: 90,
-            lineHeight: 1,
-            textTransform: "uppercase",
-            opacity: Math.min(1, t2 * 1.4),
-            transform: `scale(${0.85 + 0.15 * t2})`,
-          }}
-        >
-          <div style={{ position: "absolute", left: -56, top: -30 }}>
-            <Rayitas p={rayas} color={C.naranja} espejo />
-          </div>
-          <div style={{ position: "absolute", right: -56, top: -34 }}>
-            <Rayitas p={rayas} color={C.texto} />
-          </div>
-          {pintarSignos("¡Vamos por ")}
-          <Resaltado p={resalta}>más</Resaltado>
-          {pintarSignos("!")}
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
 
 // Las firmas de la campaña tal cual las mandó la clienta, más la barra de
 // marcas. Van sobre su mismo color de fondo.
@@ -676,8 +590,7 @@ export const FarmacityAftermovie: React.FC = () => {
     [0, 0.9, 0.9, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
-  const graciasDesde = b(FIN_TOMAS);
-  const firmasDesde = b(FIN_TOMAS + PLACA_GRACIAS);
+  const firmasDesde = b(FIN_TOMAS);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {tomas.map((t) => (
@@ -694,12 +607,6 @@ export const FarmacityAftermovie: React.FC = () => {
         <Titulo dur={b(10) - 4} />
       </Sequence>
 
-      <Sequence
-        from={graciasDesde}
-        durationInFrames={firmasDesde - graciasDesde}
-      >
-        <PlacaGracias />
-      </Sequence>
       <Sequence from={firmasDesde}>
         <PlacaFirmas dur={FARMACITY_FRAMES - firmasDesde} />
       </Sequence>
