@@ -1,6 +1,10 @@
 import { Composition, Still } from "remotion";
 import { conMarca } from "./HerenciaPatria/brand";
 import {
+  FarmacityAftermovie,
+  FARMACITY_FRAMES,
+} from "./Novia/FarmacityAftermovie";
+import {
   MatePersonalizado,
   PERSONALIZADO_FRAMES,
 } from "./HerenciaPatria/Personalizado";
@@ -497,6 +501,15 @@ export const RemotionRoot: React.FC = () => {
           zoom: 1.3,
           focusX: 40,
         }}
+      />
+      {/* npx remotion render Farmacity-Aftermovie entregas/farmacity-aftermovie.mp4 */}
+      <Composition
+        id="Farmacity-Aftermovie"
+        component={FarmacityAftermovie}
+        durationInFrames={FARMACITY_FRAMES}
+        fps={30}
+        width={1080}
+        height={1920}
       />
     </>
   );
