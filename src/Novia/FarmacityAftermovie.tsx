@@ -17,7 +17,7 @@ import {
 } from "remotion";
 
 // Aftermovie de la celebración de fin de año del Centro de Distribución
-// Farmacity (27/11, Ciudadela) para Humand. 1080 × 1080, 66 s.
+// Farmacity (27/11, Ciudadela) para Humand. 1080 × 1080, 67 s.
 // Campaña «Celebremos lo que nos une · Juntos Somos+»: colores y recursos
 // gráficos tomados de las piezas del evento. Sólo material real del evento,
 // encuadrado (nunca estirado ni retocado). Sin textos sobre la gente: sólo el
@@ -31,7 +31,8 @@ import {
 //   v/*.mp4      videos de WhatsApp pasados a 30 fps, derechos y escalados
 //                a 1080 px de ancho (lanczos + un poco de nitidez)
 //   crudo/*.jpg  fotos
-//   musica/837.mp3  tema disco de Mixkit (licencia libre, uso comercial)
+//   musica/one-day.mp3  «One Day / Reckoning Song», elegida y enviada por la
+//                       clienta (los derechos de uso los gestiona ella)
 //   fonts/       Outfit (SIL Open Font License)
 //   logos_oscuro.png        barra de marcas (archivo de la clienta, sólo se
 //                           le quitó el fondo negro)
@@ -52,10 +53,10 @@ const C = {
 };
 const FUENTE = '"Outfit", sans-serif';
 
-// Grilla musical: 120 BPM; se usa el tema desde 3,6 s para que el ritmo
-// entre con todo justo cuando termina el título.
-const MUSICA_INICIO = 3.6016;
-const BEAT = (60 / 120) * 30; // cuadros por tiempo
+// Grilla musical: 119 BPM; el tema arranca desde el principio (primer
+// tiempo en 0,255 s): la intro acompaña el título y a los ~9 s entra con todo.
+const MUSICA_INICIO = 0.2554;
+const BEAT = (60 / 119) * 30; // cuadros por tiempo
 const b = (n: number) => Math.round(n * BEAT);
 
 const FIN_TOMAS = 120; // en tiempos
@@ -598,7 +599,7 @@ export const FarmacityAftermovie: React.FC = () => {
       </Sequence>
 
       <Audio
-        src={staticFile(`${DIR}musica/837.mp3`)}
+        src={staticFile(`${DIR}musica/one-day.mp3`)}
         trimBefore={Math.round(MUSICA_INICIO * 30)}
         volume={volumen}
       />
