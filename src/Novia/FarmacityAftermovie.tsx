@@ -306,7 +306,13 @@ export const Titulo: React.FC<{
   dur: number;
   linea1?: string;
   linea2?: string;
-}> = ({ dur, linea1 = "Centro de Distribución", linea2 = "Farmacity" }) => {
+  tam2?: number; // tamaño de la segunda línea (más chica si es larga)
+}> = ({
+  dur,
+  linea1 = "Centro de Distribución",
+  linea2 = "Farmacity",
+  tam2 = 86,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sale = interpolate(frame, [dur - 10, dur], [1, 0], {
@@ -368,7 +374,7 @@ export const Titulo: React.FC<{
           <div
             style={{
               fontWeight: 900,
-              fontSize: 86,
+              fontSize: tam2,
               lineHeight: 1.15,
               opacity: Math.min(1, l2 * 1.5),
               transform: `translateY(${(1 - l2) * 30}px)`,
