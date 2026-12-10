@@ -47,7 +47,8 @@ const t = (x: Omit<Toma, "base" | "grado">): Toma => ({
 
 // Cada momento aparece una sola vez.
 const tomas: Toma[] = [
-  // Apertura: el escenario con la pantalla; el título va arriba
+  // Apertura: el escenario con la pantalla; el título va abajo, sobre el
+  // escenario, para no tapar las cabezas de la banda
   t({ desde: 0, hasta: 8, src: "v4", video: true, inicio: 0, pos: "50% 55%" }),
   // Comida: la picada
   t({
@@ -150,7 +151,13 @@ export const FarmacityNoche: React.FC<{
       </Sequence>
 
       <Sequence from={4} durationInFrames={b(8) - 4}>
-        <Titulo dur={b(8) - 4} linea1={linea1} linea2={linea2} tam2={64} />
+        <Titulo
+          dur={b(8) - 4}
+          linea1={linea1}
+          linea2={linea2}
+          tam2={64}
+          arriba={770}
+        />
       </Sequence>
 
       <Sequence from={firmasDesde}>

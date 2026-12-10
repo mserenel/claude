@@ -307,11 +307,13 @@ export const Titulo: React.FC<{
   linea1?: string;
   linea2?: string;
   tam2?: number; // tamaño de la segunda línea (más chica si es larga)
+  arriba?: number; // distancia desde el borde superior, en px
 }> = ({
   dur,
   linea1 = "Centro de Distribución",
   linea2 = "Farmacity",
   tam2 = 86,
+  arriba = 80,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -346,7 +348,7 @@ export const Titulo: React.FC<{
           position: "absolute",
           left: 0,
           right: 0,
-          top: 80,
+          top: arriba,
           display: "flex",
           justifyContent: "center",
           opacity: entra * sale,
