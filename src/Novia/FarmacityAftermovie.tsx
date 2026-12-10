@@ -39,7 +39,7 @@ import {
 //   lockup_celebremos.png,  firmas de la campaña (recortes de las imágenes
 //   lockup_juntos.png       que mandó, sobre su mismo fondo #EDE9E6)
 
-const DIR = "novia/farmacity/";
+export const DIR = "novia/farmacity/";
 
 // Colores de la campaña (muestreados de la guía visual).
 const C = {
@@ -57,7 +57,7 @@ const FUENTE = '"Outfit", sans-serif';
 // tiempo en 0,255 s): la intro acompaña el título y a los ~9 s entra con todo.
 const MUSICA_INICIO = 0.2554;
 const BEAT = (60 / 119) * 30; // cuadros por tiempo
-const b = (n: number) => Math.round(n * BEAT);
+export const b = (n: number) => Math.round(n * BEAT);
 
 const FIN_TOMAS = 120; // en tiempos
 const PLACA_FIRMAS = 12; // tiempos
@@ -67,7 +67,7 @@ export const FARMACITY_FRAMES = b(FIN_TOMAS + PLACA_FIRMAS);
 const GRADO = "saturate(1.12) contrast(1.06) brightness(1.04) sepia(0.07)";
 
 let cargaFuentes: Promise<void> | null = null;
-const cargarFuentes = () => {
+export const cargarFuentes = () => {
   if (cargaFuentes) return;
   const espera = delayRender("Outfit");
   cargaFuentes = Promise.all(
@@ -88,7 +88,7 @@ const cargarFuentes = () => {
 
 // ---------- Tomas ----------
 
-type Toma = {
+export type Toma = {
   desde: number; // en tiempos
   hasta: number;
   src: string;
@@ -100,9 +100,14 @@ type Toma = {
   pos?: string;
   zoom?: [number, number];
   deriva?: [number, number]; // desplazamiento horizontal en %, para las fotos
+  base?: string; // carpeta del material (por defecto, la de este video)
+  grado?: string; // corrección de color propia (por defecto, GRADO)
+  // «entera»: la foto completa sobre una copia desenfocada de sí misma, para
+  // fotos apaisadas de grupo que al recortarlas dejarían gente afuera.
+  entera?: boolean;
 };
 
-const Media: React.FC<{ t: Toma; dur: number }> = ({ t, dur }) => {
+export const Media: React.FC<{ t: Toma; dur: number }> = ({ t, dur }) => {
   const frame = useCurrentFrame();
   const [z0, z1] = t.zoom ?? (t.video ? [1.0, 1.03] : [1.0, 1.05]);
   const p = interpolate(frame, [0, dur], [0, 1], {
@@ -118,18 +123,37 @@ const Media: React.FC<{ t: Toma; dur: number }> = ({ t, dur }) => {
     objectFit: "cover",
     objectPosition: t.pos ?? "50% 60%",
     transform: `translateX(${x}%) scale(${z})`,
-    filter: GRADO,
+    filter: t.grado ?? GRADO,
   };
+  const base = t.base ?? DIR;
+  if (t.entera && !t.video) {
+    const src = staticFile(`${base}crudo/${t.src}-image.jpg`);
+    return (
+      <AbsoluteFill style={{ background: "#000" }}>
+        <Img
+          src={src}
+          style={{
+            ...estilo,
+            transform: "scale(1.2)",
+            filter: `${t.grado ?? GRADO} blur(28px) brightness(0.55)`,
+          }}
+        />
+        <AbsoluteFill>
+          <Img src={src} style={{ ...estilo, objectFit: "contain" }} />
+        </AbsoluteFill>
+      </AbsoluteFill>
+    );
+  }
   return t.video ? (
     <OffthreadVideo
-      src={staticFile(`${DIR}v/${t.src}.mp4`)}
+      src={staticFile(`${base}v/${t.src}.mp4`)}
       trimBefore={Math.round((t.inicio ?? 0) * 30)}
       playbackRate={t.vel ?? 1}
       muted
       style={estilo}
     />
   ) : (
-    <Img src={staticFile(`${DIR}crudo/${t.src}-image.jpg`)} style={estilo} />
+    <Img src={staticFile(`${base}crudo/${t.src}-image.jpg`)} style={estilo} />
   );
 };
 
@@ -276,9 +300,13 @@ const FondoMarca: React.FC = () => {
 
 // ---------- Apertura ----------
 
-// Título de apertura: sólo «Centro de Distribución Farmacity», arriba,
-// sobre el techo del galpón, sin tapar a la gente.
-const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
+// Título de apertura, arriba (sobre el techo), sin tapar a la gente. Por
+// defecto: «Centro de Distribución Farmacity».
+export const Titulo: React.FC<{
+  dur: number;
+  linea1?: string;
+  linea2?: string;
+}> = ({ dur, linea1 = "Centro de Distribución", linea2 = "Farmacity" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sale = interpolate(frame, [dur - 10, dur], [1, 0], {
@@ -335,7 +363,7 @@ const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
             <Rayitas p={rayas} color={C.naranja} />
           </div>
           <div style={{ fontWeight: 700, fontSize: 54, lineHeight: 1.1 }}>
-            Centro de Distribución
+            {linea1}
           </div>
           <div
             style={{
@@ -346,7 +374,7 @@ const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
               transform: `translateY(${(1 - l2) * 30}px)`,
             }}
           >
-            <Resaltado p={resalta}>Farmacity</Resaltado>
+            <Resaltado p={resalta}>{linea2}</Resaltado>
           </div>
         </div>
       </div>
@@ -355,10 +383,12 @@ const Titulo: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 // Collage: fotos en columnas, entrando escalonadas.
-const Collage: React.FC<{ fotos: [string, string][]; dur: number }> = ({
-  fotos,
-  dur,
-}) => {
+export const Collage: React.FC<{
+  fotos: [string, string][];
+  dur: number;
+  base?: string;
+  grado?: string;
+}> = ({ fotos, dur, base, grado }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const n = fotos.length;
@@ -388,7 +418,15 @@ const Collage: React.FC<{ fotos: [string, string][]; dur: number }> = ({
             }}
           >
             <Media
-              t={{ desde: 0, hasta: 0, src, pos, zoom: [1.0, 1.05] }}
+              t={{
+                desde: 0,
+                hasta: 0,
+                src,
+                pos,
+                zoom: [1.0, 1.05],
+                base,
+                grado,
+              }}
               dur={dur}
             />
           </div>
@@ -402,7 +440,7 @@ const Collage: React.FC<{ fotos: [string, string][]; dur: number }> = ({
 
 // Las firmas de la campaña tal cual las mandó la clienta, más la barra de
 // marcas. Van sobre su mismo color de fondo.
-const PlacaFirmas: React.FC<{ dur: number }> = ({ dur }) => {
+export const PlacaFirmas: React.FC<{ dur: number }> = ({ dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ap = (d: number) =>

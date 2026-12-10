@@ -4,6 +4,7 @@ import {
   FarmacityAftermovie,
   FARMACITY_FRAMES,
 } from "./Novia/FarmacityAftermovie";
+import { FarmacityNoche, NOCHE_FRAMES } from "./Novia/FarmacityNoche";
 import {
   MatePersonalizado,
   PERSONALIZADO_FRAMES,
@@ -507,6 +508,15 @@ export const RemotionRoot: React.FC = () => {
         id="Farmacity-Aftermovie"
         component={FarmacityAftermovie}
         durationInFrames={FARMACITY_FRAMES}
+        fps={30}
+        width={1080}
+        height={1080}
+      />
+      {/* npx remotion render Farmacity-Noche entregas/farmacity-noche.mp4 */}
+      <Composition
+        id="Farmacity-Noche"
+        component={FarmacityNoche}
+        durationInFrames={NOCHE_FRAMES}
         fps={30}
         width={1080}
         height={1080}
