@@ -328,7 +328,7 @@ const TarjetaLocal: React.FC = () => {
         position: "absolute",
         left: 150,
         right: 150,
-        top: 690,
+        top: 720,
         padding: "34px 40px",
         borderRadius: 34,
         background: "white",
@@ -485,8 +485,8 @@ const beneficios: { icono: string; titulo: string; texto: string }[] = [
   },
   {
     icono: "mapa",
-    titulo: "Más visibles en Google Maps",
-    texto: "Más reseñas, más confianza.",
+    titulo: "Atraés clientes nuevos",
+    texto: "Te encuentran en Google Maps y te eligen.",
   },
   {
     icono: "celu",
@@ -807,6 +807,7 @@ export const PlacaResenas: React.FC = () => {
           "la gente mira las",
           "estrellas en Google.",
         ]}
+        sub="Más y mejores reseñas te traen clientes nuevos."
       />
       <TarjetaLocal />
       {/* Cómo funciona */}
