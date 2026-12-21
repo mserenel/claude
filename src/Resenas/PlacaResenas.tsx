@@ -734,7 +734,7 @@ const Precio: React.FC = () => {
           color: azul,
         }}
       >
-        Instalación y configuración incluidas
+        Configuración incluida
       </div>
       <div
         style={{
