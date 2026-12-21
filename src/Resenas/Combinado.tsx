@@ -81,8 +81,18 @@ const fondoGrad =
 const fuente = '"Montserrat", sans-serif';
 
 const espera = delayRender("Montserrat para el video combinado");
-Promise.all(
-  ["500", "600", "700", "800"].map((w) => {
+Promise.all([
+  ...["400", "500"].map((w) => {
+    const ff = new FontFace(
+      "Roboto",
+      `url(${staticFile(`resenas/fonts/roboto-latin-${w}-normal.woff2`)})`,
+      { weight: w },
+    );
+    return ff.load().then(() => {
+      document.fonts.add(ff);
+    });
+  }),
+  ...["500", "600", "700", "800"].map((w) => {
     const ff = new FontFace(
       "Montserrat",
       `url(${staticFile(`resenas/fonts/montserrat-latin-${w}-normal.woff2`)})`,
@@ -92,7 +102,7 @@ Promise.all(
       document.fonts.add(ff);
     });
   }),
-)
+])
   .then(() => continueRender(espera))
   .catch((err) => cancelRender(err));
 
@@ -572,18 +582,27 @@ const PlacaEnOcupo: React.FC<{ readonly dur: number }> = ({ dur }) => {
 
 // ---------- Escena propia: demostración con la placa real ----------
 
-const Estrella: React.FC<{ readonly tam: number; readonly lleno: number }> = ({
+// Pantalla del celular: copia la página de reseña de Google a la que lleva el
+// chip (modo oscuro, como la captura que mandó el cliente), con «TU LOCAL» y
+// «CLIENTE» en lugar de los nombres reales.
+const roboto = '"Roboto", sans-serif';
+const textoResena = "¡Excelente atención! Volvemos seguro.";
+
+const EstrellaG: React.FC<{ readonly tam: number; readonly lleno: number }> = ({
   tam,
   lleno,
 }) => (
   <svg width={tam} height={tam} viewBox="0 0 24 24">
     <path
-      d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"
-      fill="#D9DEE8"
+      d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.8l-5.4 3 1.2-6.1-4.5-4.2 6.1-.7z"
+      fill="none"
+      stroke="#8E9196"
+      strokeWidth={1.4}
+      strokeLinejoin="round"
     />
     <path
-      d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"
-      fill="#F6C21C"
+      d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6.1L12 16.8l-5.4 3 1.2-6.1-4.5-4.2 6.1-.7z"
+      fill="#FBBC04"
       style={{ transform: `scale(${lleno})`, transformOrigin: "12px 12px" }}
     />
   </svg>
@@ -591,106 +610,193 @@ const Estrella: React.FC<{ readonly tam: number; readonly lleno: number }> = ({
 
 const PantallaResena: React.FC<{ readonly desde: number }> = ({ desde }) => {
   const f = useCurrentFrame();
-  const e = (a: number) => iv(f, [desde + a, desde + a + 14], [0, 1], sube);
-  const azul = "rgb(33,64,126)";
-  const tinta = "rgb(15,27,51)";
-  const linea = (w: number, a: number) => (
-    <div
-      style={{
-        height: 14,
-        width: `${w * e(a) * 100}%`,
-        borderRadius: 7,
-        background: "#E4E8F0",
-        marginTop: 14,
-      }}
-    />
+  const e = (a: number) => iv(f, [desde + a, desde + a + 12], [0, 1], sube);
+  const letras = Math.round(
+    iv(f, [desde + 56, desde + 92], [0, textoResena.length], Easing.linear),
   );
+  const activo = iv(f, [desde + 90, desde + 96], [0, 1]);
+  const aprieta = iv(f, [desde + 98, desde + 102, desde + 108], [0, 1, 0]);
   const listo = e(108);
+  const gris = "#9AA0A6";
   return (
     <div
       style={{
         position: "absolute",
         inset: 0,
-        padding: "80px 30px 30px",
-        fontFamily: fuente,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        textAlign: "center",
+        background: "#1F1F1F",
+        fontFamily: roboto,
+        color: "#E3E3E3",
+        opacity: e(0),
       }}
     >
+      {/* Barra superior */}
       <div
         style={{
-          width: 96,
-          height: 96,
-          borderRadius: "50%",
-          background: azul,
-          opacity: e(0),
-          transform: `scale(${0.8 + 0.2 * e(0)})`,
-        }}
-      />
-      <div
-        style={{
-          marginTop: 18,
-          fontSize: 30,
-          fontWeight: 700,
-          color: tinta,
-          opacity: e(4),
-        }}
-      >
-        Tu local
-      </div>
-      <div
-        style={{
-          marginTop: 24,
+          position: "absolute",
+          top: 62,
+          left: 0,
+          right: 0,
+          textAlign: "center",
           fontSize: 24,
-          fontWeight: 600,
-          color: "rgb(91,101,120)",
-          opacity: e(8),
+          fontWeight: 400,
+          color: "#F1F1F1",
+          letterSpacing: 0.5,
         }}
       >
-        Calificá tu experiencia
+        TU LOCAL
       </div>
-      <div style={{ marginTop: 18, display: "flex", gap: 8 }}>
+      <svg
+        width={26}
+        height={26}
+        viewBox="0 0 24 24"
+        style={{ position: "absolute", top: 63, left: 16 }}
+      >
+        <path
+          d="M20 12H5M11 5l-7 7 7 7"
+          fill="none"
+          stroke="#E3E3E3"
+          strokeWidth={2}
+        />
+      </svg>
+      {/* Quién publica */}
+      <div
+        style={{
+          position: "absolute",
+          top: 128,
+          left: 26,
+          right: 20,
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
+        }}
+      >
+        <div
+          style={{
+            width: 46,
+            height: 46,
+            borderRadius: "50%",
+            background: "#8D6E63",
+            color: "white",
+            fontSize: 24,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+          }}
+        >
+          C
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 20, color: "#F1F1F1" }}>CLIENTE</div>
+          <div style={{ fontSize: 14, color: gris, marginTop: 2 }}>
+            Se mostrará públicamente en Google
+          </div>
+        </div>
+        <svg width={22} height={22} viewBox="0 0 24 24">
+          <circle
+            cx="12"
+            cy="12"
+            r="9.5"
+            fill="none"
+            stroke={gris}
+            strokeWidth={1.8}
+          />
+          <path
+            d="M12 11v6M12 7.5v.5"
+            stroke={gris}
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
+      {/* Estrellas */}
+      <div
+        style={{
+          position: "absolute",
+          top: 214,
+          left: 0,
+          right: 0,
+          display: "flex",
+          justifyContent: "center",
+          gap: 10,
+        }}
+      >
         {[0, 1, 2, 3, 4].map((i) => (
-          <Estrella
+          <EstrellaG
             key={i}
-            tam={50}
+            tam={44}
             lleno={iv(
               f,
-              [desde + 24 + i * 5, desde + 36 + i * 5],
+              [desde + 22 + i * 5, desde + 32 + i * 5],
               [0, 1],
               Easing.out(Easing.back(2.2)),
             )}
           />
         ))}
       </div>
+      {/* Texto de la reseña */}
       <div
         style={{
-          marginTop: 28,
-          width: "100%",
-          padding: "18px 20px 22px",
-          borderRadius: 18,
-          border: "2px solid #E4E8F0",
-          textAlign: "left",
-          opacity: e(50),
+          position: "absolute",
+          top: 300,
+          left: 16,
+          right: 16,
+          height: 100,
+          borderRadius: 6,
+          border: `1.5px solid ${letras > 0 ? "#A8C7FA" : "#C4C7C5"}`,
+          padding: "12px 14px",
+          fontSize: 16,
+          lineHeight: 1.35,
+          color: letras > 0 ? "#E3E3E3" : gris,
         }}
       >
-        {linea(0.9, 56)}
-        {linea(0.75, 64)}
-        {linea(0.5, 72)}
+        {letras > 0
+          ? textoResena.slice(0, letras)
+          : "Comparte detalles sobre tu experiencia en este lugar"}
       </div>
+      {/* Agregar fotos */}
       <div
         style={{
-          marginTop: 26,
-          padding: "16px 40px",
-          borderRadius: 40,
-          background: azul,
-          color: "white",
-          fontSize: 24,
-          fontWeight: 700,
-          opacity: e(84),
-          transform: `scale(${1 - 0.08 * iv(f, [desde + 100, desde + 104, desde + 110], [0, 1, 0])})`,
+          position: "absolute",
+          top: 418,
+          left: 16,
+          right: 16,
+          height: 46,
+          borderRadius: 23,
+          background: "#2B303B",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 10,
+          fontSize: 17,
+          fontWeight: 500,
+          color: "#E3E3E3",
+        }}
+      >
+        <svg width={20} height={20} viewBox="0 0 24 24">
+          <rect x="3" y="7" width="15" height="13" rx="2" fill="#A8C7FA" />
+          <circle cx="10.5" cy="13.5" r="3" fill="#2B303B" />
+          <path d="M20 3v6M17 6h6" stroke="#A8C7FA" strokeWidth={2} />
+        </svg>
+        Agregar fotos
+      </div>
+      {/* Publicar */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 22,
+          left: 16,
+          right: 16,
+          height: 48,
+          borderRadius: 24,
+          background: activo > 0.5 ? "#A8C7FA" : "#353535",
+          color: activo > 0.5 ? "#062E6F" : "#7A7A7A",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: 18,
+          fontWeight: 500,
+          transform: `scale(${1 - 0.06 * aprieta})`,
         }}
       >
         Publicar
@@ -700,19 +806,19 @@ const PantallaResena: React.FC<{ readonly desde: number }> = ({ desde }) => {
         style={{
           position: "absolute",
           inset: 0,
-          background: azul,
+          background: "#1F1F1F",
           opacity: listo,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          color: "white",
+          color: "#F1F1F1",
         }}
       >
         <div
           style={{
-            width: 120,
-            height: 120,
+            width: 110,
+            height: 110,
             borderRadius: "50%",
             background: amarillo,
             display: "flex",
@@ -721,7 +827,7 @@ const PantallaResena: React.FC<{ readonly desde: number }> = ({ desde }) => {
             transform: `scale(${iv(f, [desde + 112, desde + 128], [0.4, 1], Easing.out(Easing.back(2)))})`,
           }}
         >
-          <svg width={70} height={70} viewBox="0 0 24 24">
+          <svg width={64} height={64} viewBox="0 0 24 24">
             <path
               d="M5 12.5l4.5 4.5L19 7.5"
               fill="none"
@@ -732,11 +838,8 @@ const PantallaResena: React.FC<{ readonly desde: number }> = ({ desde }) => {
             />
           </svg>
         </div>
-        <div style={{ marginTop: 26, fontSize: 34, fontWeight: 800 }}>
-          ¡Gracias!
-        </div>
-        <div style={{ marginTop: 8, fontSize: 24, fontWeight: 500 }}>
-          Reseña publicada
+        <div style={{ marginTop: 24, fontSize: 26, fontWeight: 500 }}>
+          ¡Reseña publicada!
         </div>
       </div>
     </div>
@@ -811,7 +914,7 @@ const Demo: React.FC<{ readonly dur: number }> = ({ dur }) => {
               height: "100%",
               borderRadius: 52,
               overflow: "hidden",
-              background: encendida ? "white" : "#141A26",
+              background: encendida ? "#1F1F1F" : "#141A26",
             }}
           >
             {encendida ? <PantallaResena desde={84} /> : null}
