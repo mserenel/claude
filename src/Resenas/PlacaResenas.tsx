@@ -4,19 +4,55 @@ import {
   continueRender,
   delayRender,
   Easing,
+  Html5Audio,
   Img,
   interpolate,
+  Sequence,
   staticFile,
   useCurrentFrame,
 } from "remotion";
 import { PantallaGoogle } from "./PantallaGoogle";
+import { VOZ } from "./vozPlaca";
 
 // Video vertical para mandar por WhatsApp a dueños de locales: presenta la
 // placa de reseñas de Google con NFC (PVC, 10 x 10 cm). Usa el diseño real
 // de la placa que mandó el cliente, sólo recortado a sus bordes redondeados. Explica cómo funciona, sus beneficios y dónde ponerla.
-// Precio confirmado: $30.000, pago único, con garantía de 12 meses.
+// Precio confirmado: $29.000, pago único, con garantía de 12 meses.
 
-export const PLACA_FRAMES = 900;
+// La animación está pensada en 900 cuadros («cuadros de la historia»). Para
+// que la voz en off se escuche tranquila y cada texto se llegue a leer, en
+// ciertos momentos la escena se queda quieta hasta que termina la frase.
+const HISTORIA = 900;
+const RESPIRO = 24; // cuadros de silencio después de cada frase
+const pausas: { en: number; dura: number }[] = [];
+const comienzoVoz: number[] = [];
+{
+  let corrido = 0;
+  for (const v of VOZ) {
+    const empieza = v.desde + corrido;
+    comienzoVoz.push(empieza);
+    const dura = Math.max(
+      0,
+      empieza + v.cuadros + RESPIRO - (v.espera + corrido),
+    );
+    pausas.push({ en: v.espera, dura });
+    corrido += dura;
+  }
+}
+const totalPausas = pausas.reduce((a, b) => a + b.dura, 0);
+export const PLACA_FRAMES = HISTORIA + totalPausas;
+
+// Pasa del cuadro real del video al cuadro de la historia.
+const historia = (real: number) => {
+  let corrido = 0;
+  for (const p of pausas) {
+    if (real < p.en + corrido) return real - corrido;
+    if (real < p.en + corrido + p.dura) return p.en;
+    corrido += p.dura;
+  }
+  return real - corrido;
+};
+const useF = () => historia(useCurrentFrame());
 
 const azul = "#21407E";
 const azulOscuro = "#14295A";
@@ -96,10 +132,11 @@ const PROP = 1;
 const NFC = { x: 0.165, y: 0.69 };
 
 const Placa: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useF();
+  const real = useCurrentFrame();
   const p = poseEn(f);
   const h = p.w * PROP;
-  const flota = Math.sin(f / 28) * 6;
+  const flota = Math.sin(real / 28) * 6;
   const entra = iv(f, [0, 14], [0, 1], sube);
   return (
     <div
@@ -132,7 +169,7 @@ const Palabras: React.FC<{
   readonly desde: number;
   readonly estilo: React.CSSProperties;
 }> = ({ texto, desde, estilo }) => {
-  const f = useCurrentFrame();
+  const f = useF();
   const ws = texto.split(" ");
   return (
     <div style={estilo}>
@@ -175,7 +212,7 @@ const Titulo: React.FC<{
   readonly tam?: number;
   readonly color?: string;
 }> = ({ desde, hasta, top, lineas, sub, tam = 76, color = tinta }) => {
-  const f = useCurrentFrame();
+  const f = useF();
   if (f < desde - 1 || f > hasta) return null;
   const s = iv(f, [hasta - 12, hasta], [0, 1], Easing.in(Easing.cubic));
   let d = desde;
@@ -256,7 +293,7 @@ const Estrellas: React.FC<{
   readonly desde: number;
   readonly paso?: number;
 }> = ({ tam, desde, paso = 6 }) => {
-  const f = useCurrentFrame();
+  const f = useF();
   return (
     <div style={{ display: "flex", gap: tam * 0.15 }}>
       {[0, 1, 2, 3, 4].map((i) => (
@@ -317,7 +354,7 @@ const iconos: Record<string, React.ReactNode> = {
 // ---------- Escena: las estrellas importan ----------
 
 const TarjetaLocal: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useF();
   const desde = 150;
   if (f < desde - 1 || f > 262) return null;
   const e = iv(f, [desde, desde + 20], [0, 1], sube);
@@ -378,7 +415,7 @@ const Ondas: React.FC<{ readonly x: number; readonly y: number }> = ({
   x,
   y,
 }) => {
-  const f = useCurrentFrame();
+  const f = useF();
   if (f < 290 || f > 350) return null;
   return (
     <>
@@ -405,7 +442,7 @@ const Ondas: React.FC<{ readonly x: number; readonly y: number }> = ({
 };
 
 const Celular: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useF();
   if (f < 296 || f > 470) return null;
   const { x: nx, y: ny } = nfcEn(f);
   // Entra desde la derecha, se apoya sobre el círculo y después se acerca a
@@ -448,7 +485,9 @@ const Celular: React.FC = () => {
           background: encendida ? "#1F1F1F" : "#141A26",
         }}
       >
-        {encendida ? <PantallaGoogle desde={340} vel={1.35} /> : null}
+        {encendida ? (
+          <PantallaGoogle desde={340} vel={1.35} cuadro={f} />
+        ) : null}
         <div
           style={{
             position: "absolute",
@@ -506,7 +545,7 @@ const beneficios: { icono: string; titulo: string; texto: string }[] = [
 ];
 
 const Beneficios: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useF();
   const desde = 500;
   if (f < desde - 1 || f > 722) return null;
   const s = iv(f, [708, 722], [0, 1]);
@@ -597,7 +636,7 @@ const lugares = [
 ];
 
 const Lugares: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useF();
   const desde = 756;
   if (f < desde - 1) return null;
   return (
@@ -655,11 +694,12 @@ const Lugares: React.FC = () => {
 // ---------- Cierre ----------
 
 const Llamado: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useF();
+  const real = useCurrentFrame();
   const desde = 825;
   if (f < desde - 1) return null;
   const e = iv(f, [desde, desde + 18], [0, 1], sube);
-  const late = 1 + Math.sin((f - desde) / 6) * 0.015 * e;
+  const late = 1 + Math.sin(real / 6) * 0.015 * e;
   return (
     <div
       style={{
@@ -692,7 +732,7 @@ const Llamado: React.FC = () => {
 };
 
 const Precio: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useF();
   const desde = 800;
   if (f < desde - 1) return null;
   const e = iv(f, [desde, desde + 20], [0, 1], sube);
@@ -723,7 +763,7 @@ const Precio: React.FC = () => {
         }}
       >
         <span style={{ fontSize: 92, fontWeight: 800, letterSpacing: -2 }}>
-          $30.000
+          $29.000
         </span>
       </div>
       <div
@@ -753,8 +793,7 @@ const Precio: React.FC = () => {
 // ---------- Fondo ----------
 
 const Fondo: React.FC = () => {
-  const f = useCurrentFrame();
-  const a = Math.sin(f / 90) * 40;
+  const a = Math.sin(useCurrentFrame() / 90) * 40;
   return (
     <AbsoluteFill style={{ background: fondo }}>
       <div
@@ -787,6 +826,22 @@ export const PlacaResenas: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: fondo, overflow: "hidden" }}>
       <Fondo />
+      <Html5Audio
+        src={staticFile("resenas/musica.mp3")}
+        volume={(r) =>
+          interpolate(
+            r,
+            [0, 30, PLACA_FRAMES - 60, PLACA_FRAMES],
+            [0, 0.07, 0.07, 0],
+            { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+          )
+        }
+      />
+      {VOZ.map((v, i) => (
+        <Sequence key={v.archivo} from={comienzoVoz[i]} layout="none">
+          <Html5Audio src={staticFile(`resenas/voz/${v.archivo}.wav`)} />
+        </Sequence>
+      ))}
       {/* Gancho */}
       <Titulo
         desde={-10}
@@ -831,7 +886,7 @@ export const PlacaResenas: React.FC = () => {
       {/* Dónde ponerla y cierre */}
       <Titulo
         desde={726}
-        hasta={PLACA_FRAMES + 1}
+        hasta={HISTORIA + 1}
         top={230}
         tam={66}
         lineas={["Que tus clientes te", "cuenten su experiencia."]}

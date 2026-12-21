@@ -471,7 +471,7 @@ const Cierre: React.FC<{ readonly dur: number }> = ({ dur }) => {
             letterSpacing: -2,
           }}
         >
-          $30.000
+          $29.000
         </div>
       </div>
       <Bajada dur={dur + 100} desde={40} top={1170}>

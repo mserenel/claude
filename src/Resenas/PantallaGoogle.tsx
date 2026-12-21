@@ -71,8 +71,11 @@ const EstrellaG: React.FC<{ readonly tam: number; readonly lleno: number }> = ({
 export const PantallaGoogle: React.FC<{
   readonly desde: number;
   readonly vel?: number;
-}> = ({ desde, vel = 1 }) => {
-  const f = useCurrentFrame();
+  // Cuadro a usar en lugar del actual (para videos con pausas).
+  readonly cuadro?: number;
+}> = ({ desde, vel = 1, cuadro }) => {
+  const actual = useCurrentFrame();
+  const f = cuadro ?? actual;
   const e = (a: number) =>
     iv(f, [desde + a / vel, desde + (a + 12) / vel], [0, 1], sube);
   const letras = Math.round(
