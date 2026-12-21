@@ -873,7 +873,11 @@ export const PlacaResenas: React.FC = () => {
         hasta={250}
         top={300}
         tam={66}
-        lineas={["Antes de elegir un local,", "la gente mira las estrellas."]}
+        lineas={[
+          "Antes de elegir entre",
+          "dos o más locales,",
+          "la gente mira las estrellas.",
+        ]}
       />
       <TarjetaLocal />
       {/* Cómo funciona */}
