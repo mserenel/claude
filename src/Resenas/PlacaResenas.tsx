@@ -23,7 +23,7 @@ import { VOZ } from "./vozPlaca";
 // que la voz en off se escuche tranquila y cada texto se llegue a leer, en
 // ciertos momentos la escena se queda quieta hasta que termina la frase.
 const HISTORIA = 900;
-const RESPIRO = 18; // cuadros de silencio después de cada frase
+const RESPIRO = 10; // cuadros de silencio después de cada frase
 const pausas: { en: number; dura: number }[] = [];
 const comienzoVoz: number[] = [];
 {
