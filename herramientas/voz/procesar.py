@@ -41,7 +41,7 @@ cortes=[silencio(W[i].end-0.3,W[i+1].start+0.5) if i+1<len(W) else W[i].end+0.3 
 print("cortes",cortes)
 bordes=[0]+cortes+[len(a)/SR]
 # palabras donde se acorta la frase (se queda hasta esa palabra)
-hasta={5:"segundos",8:"enchufe",9:"centimetros"}
+hasta={5:"segundos",8:"enchufe"}
 for j in range(13):
     n=j+1
     if n==11: continue
