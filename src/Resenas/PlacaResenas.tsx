@@ -803,7 +803,6 @@ const Precio: React.FC = () => {
           color: azulOscuro,
         }}
       >
-        <span style={{ fontSize: 40, fontWeight: 700 }}>Solo</span>
         <span style={{ fontSize: 92, fontWeight: 800, letterSpacing: -2 }}>
           $30.000
         </span>
