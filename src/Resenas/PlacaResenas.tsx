@@ -900,7 +900,7 @@ export const PlacaResenas: React.FC = () => {
         hasta={PLACA_FRAMES + 1}
         top={230}
         tam={66}
-        lineas={["Que tus clientes", "hablen bien de vos."]}
+        lineas={["Que tus clientes te", "cuenten su experiencia."]}
       />
       <Placa />
       <Ondas {...nfcEn(320)} />
