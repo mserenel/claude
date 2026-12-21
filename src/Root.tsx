@@ -7,6 +7,7 @@ import {
 import { Codo3D, CODO3D_FRAMES } from "./Demos/Codo3D";
 import { VULK_FRAMES, VulkDeserve } from "./Demos/VulkDeserve";
 import { PLACA_FRAMES, PlacaResenas } from "./Resenas/PlacaResenas";
+import { COMBINADO_FRAMES, PlacaCombinado } from "./Resenas/Combinado";
 import { VENTAS_FRAMES, VentasPro } from "./Demos/VentasPro";
 import { CODO_FRAMES, CodoAquasystem } from "./Demos/CodoAquasystem";
 import {
@@ -67,6 +68,14 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       {/* npx remotion render HP-Reel-A out/herencia-patria-A.mp4 */}
+      <Composition
+        id="Placa-Resenas-Combinado"
+        component={PlacaCombinado}
+        durationInFrames={COMBINADO_FRAMES}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="Placa-Resenas"
         component={PlacaResenas}
