@@ -23,7 +23,7 @@ import { VOZ } from "./vozPlaca";
 // que la voz en off se escuche tranquila y cada texto se llegue a leer, en
 // ciertos momentos la escena se queda quieta hasta que termina la frase.
 const HISTORIA = 900;
-const RESPIRO = 10; // cuadros de silencio después de cada frase
+const RESPIRO = 6; // cuadros de silencio después de cada frase
 const pausas: { en: number; dura: number }[] = [];
 const comienzoVoz: number[] = [];
 {
@@ -871,14 +871,14 @@ export const PlacaResenas: React.FC = () => {
         hasta={340}
         top={300}
         tam={70}
-        lineas={["Con esta placa,", "acercan el celular…"]}
+        lineas={["Con esta placa,", "acercan el celular."]}
       />
       <Titulo
         desde={346}
         hasta={458}
         top={270}
         tam={62}
-        lineas={["…y se abre tu página", "para dejarte la reseña."]}
+        lineas={["Se abre tu página", "para dejarte la reseña."]}
         sub="Sin buscarte. Sin descargar nada."
       />
       {/* Beneficios */}
