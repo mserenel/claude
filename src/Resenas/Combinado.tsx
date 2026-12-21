@@ -18,8 +18,9 @@ import {
 //  · para qué le sirve a un local sumar reseñas,
 //  · la placa real (diseño del cliente), su material y medida,
 //  · el precio y cómo pedirla.
-// Se sacaron dos escenas del original para que no quede tan largo: el gráfico
-// ilustrativo de «más reseñas» y el resumen «Todo lo que tenés».
+// Se sacaron del original: el gráfico ilustrativo de «más reseñas», «Hacé la
+// cuenta» (estimación que podía leerse como promesa), «10 segundos» y el
+// resumen «Todo lo que tenés».
 
 const ORIGINAL = "resenas/toque.mp4";
 
@@ -58,7 +59,6 @@ const escenas: Escena[] = [
   { tipo: "original", tramo: o.lugares },
   { tipo: "original", tramo: o.sonrisa },
   { tipo: "original", tramo: o.mala },
-  { tipo: "original", tramo: o.cuenta },
   { tipo: "original", tramo: o.ocupo },
   { tipo: "propia", cual: "cierre", dur: 240 },
 ];
@@ -406,12 +406,37 @@ const LaPlaca: React.FC<{ readonly dur: number }> = ({ dur }) => (
       </Chip>
     </div>
     <Bajada dur={dur} desde={44} top={1240}>
-      Resistente, liviana y fácil de limpiar.
+      Adhesiva, resistente y fácil de limpiar.
     </Bajada>
   </AbsoluteFill>
 );
 
 // ---------- Escena propia: cierre con precio ----------
+
+const Etiqueta: React.FC<{
+  readonly dur: number;
+  readonly desde: number;
+  readonly children: React.ReactNode;
+}> = ({ dur, desde, children }) => {
+  const { e, o: op } = useVis(dur, desde);
+  return (
+    <div
+      style={{
+        padding: "14px 30px",
+        borderRadius: 40,
+        border: `3px solid ${amarillo}`,
+        color: "white",
+        fontFamily: fuente,
+        fontWeight: 700,
+        fontSize: 36,
+        opacity: op,
+        transform: `translateY(${(1 - e) * 18}px)`,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
 
 const Cierre: React.FC<{ readonly dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -453,9 +478,24 @@ const Cierre: React.FC<{ readonly dur: number }> = ({ dur }) => {
           Instalación y configuración incluidas
         </span>
       </Bajada>
-      <Bajada dur={dur + 100} desde={54} top={1290}>
-        Respondé este mensaje y la dejo funcionando en tu local.
-      </Bajada>
+      <div
+        style={{
+          position: "absolute",
+          left: 60,
+          right: 60,
+          top: 1270,
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          gap: 16,
+        }}
+      >
+        {["Pago único", "Adhesiva", "Garantía 12 meses"].map((t, i) => (
+          <Etiqueta key={t} dur={dur + 100} desde={54 + i * 6}>
+            {t}
+          </Etiqueta>
+        ))}
+      </div>
     </AbsoluteFill>
   );
 };
@@ -993,7 +1033,7 @@ const Pie: React.FC<{ readonly actual: number }> = ({ actual }) => (
         color: amarillo,
       }}
     >
-      ★ Reseñas con un acercamiento ★
+      ★ Más reseñas para tu local ★
     </div>
   </>
 );

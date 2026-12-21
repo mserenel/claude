@@ -13,7 +13,7 @@ import {
 // Video vertical para mandar por WhatsApp a dueños de locales: presenta la
 // placa de reseñas de Google con NFC (PVC, 10 x 10 cm). Usa el diseño real
 // de la placa que mandó el cliente, sólo recortado a sus bordes redondeados. Explica cómo funciona, sus beneficios y dónde ponerla.
-// Precio confirmado: $30.000. Sin otras promociones.
+// Precio confirmado: $30.000, pago único, con garantía de 12 meses.
 
 export const PLACA_FRAMES = 900;
 
@@ -596,7 +596,7 @@ const beneficios: { icono: string; titulo: string; texto: string }[] = [
   {
     icono: "escudo",
     titulo: "PVC de 10 x 10 cm",
-    texto: "Resistente, liviana y fácil de limpiar.",
+    texto: "Adhesiva, resistente y fácil de limpiar.",
   },
 ];
 
@@ -767,7 +767,7 @@ const Llamado: React.FC = () => {
           boxShadow: "0 18px 40px rgba(33,64,126,0.35)",
         }}
       >
-        Pedí la tuya · respondé este mensaje
+        Pedí la tuya
       </div>
     </div>
   );
@@ -786,7 +786,8 @@ const Precio: React.FC = () => {
         right: 0,
         top: 420,
         display: "flex",
-        justifyContent: "center",
+        flexDirection: "column",
+        alignItems: "center",
         fontFamily: fuente,
         opacity: e,
         transform: `scale(${0.85 + 0.15 * e})`,
@@ -806,6 +807,16 @@ const Precio: React.FC = () => {
         <span style={{ fontSize: 92, fontWeight: 800, letterSpacing: -2 }}>
           $30.000
         </span>
+      </div>
+      <div
+        style={{
+          marginTop: 16,
+          fontSize: 34,
+          fontWeight: 700,
+          color: azul,
+        }}
+      >
+        Pago único · Garantía 12 meses
       </div>
     </div>
   );
