@@ -9,6 +9,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
+import { PantallaGoogle } from "./PantallaGoogle";
 
 // Video vertical para mandar por WhatsApp a dueños de locales: presenta la
 // placa de reseñas de Google con NFC (PVC, 10 x 10 cm). Usa el diseño real
@@ -444,10 +445,10 @@ const Celular: React.FC = () => {
           height: "100%",
           borderRadius: 52,
           overflow: "hidden",
-          background: encendida ? "white" : "#141A26",
+          background: encendida ? "#1F1F1F" : "#141A26",
         }}
       >
-        {encendida ? <PantallaResena desde={340} /> : null}
+        {encendida ? <PantallaGoogle desde={340} vel={1.35} /> : null}
         <div
           style={{
             position: "absolute",
@@ -474,102 +475,6 @@ const Celular: React.FC = () => {
   );
 };
 
-// Pantalla genérica para dejar una reseña (no copia la app de Google).
-const PantallaResena: React.FC<{ readonly desde: number }> = ({ desde }) => {
-  const f = useCurrentFrame();
-  const e = (a: number) => iv(f, [desde + a, desde + a + 14], [0, 1], sube);
-  const linea = (w: number, a: number) => (
-    <div
-      style={{
-        height: 14,
-        width: `${w * e(a) * 100}%`,
-        borderRadius: 7,
-        background: "#E4E8F0",
-        marginTop: 14,
-      }}
-    />
-  );
-  return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        padding: "80px 30px 30px",
-        fontFamily: fuente,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        textAlign: "center",
-      }}
-    >
-      <div
-        style={{
-          width: 96,
-          height: 96,
-          borderRadius: "50%",
-          background: azul,
-          opacity: e(0),
-          transform: `scale(${0.8 + 0.2 * e(0)})`,
-        }}
-      />
-      <div
-        style={{
-          marginTop: 18,
-          fontSize: 30,
-          fontWeight: 700,
-          color: tinta,
-          opacity: e(4),
-        }}
-      >
-        Tu local
-      </div>
-      <div
-        style={{
-          marginTop: 26,
-          fontSize: 24,
-          fontWeight: 600,
-          color: gris,
-          opacity: e(8),
-        }}
-      >
-        Calificá tu experiencia
-      </div>
-      <div style={{ marginTop: 18 }}>
-        <Estrellas tam={50} desde={desde + 24} paso={5} />
-      </div>
-      <div
-        style={{
-          marginTop: 30,
-          width: "100%",
-          padding: "18px 20px 22px",
-          borderRadius: 18,
-          border: "2px solid #E4E8F0",
-          textAlign: "left",
-          opacity: e(50),
-        }}
-      >
-        {linea(0.9, 56)}
-        {linea(0.75, 62)}
-        {linea(0.5, 68)}
-      </div>
-      <div
-        style={{
-          marginTop: 26,
-          padding: "16px 40px",
-          borderRadius: 40,
-          background: azul,
-          color: "white",
-          fontSize: 24,
-          fontWeight: 700,
-          opacity: e(74),
-        }}
-      >
-        Publicar
-      </div>
-    </div>
-  );
-};
-
 // ---------- Escena: beneficios ----------
 
 const beneficios: { icono: string; titulo: string; texto: string }[] = [
@@ -586,7 +491,7 @@ const beneficios: { icono: string; titulo: string; texto: string }[] = [
   {
     icono: "celu",
     titulo: "Sin apps",
-    texto: "Funciona con celulares con NFC.",
+    texto: "Usa NFC, la tecnología con la que mucha gente paga.",
   },
   {
     icono: "bateria",
@@ -814,6 +719,16 @@ const Precio: React.FC = () => {
           fontSize: 34,
           fontWeight: 700,
           color: azul,
+        }}
+      >
+        Instalación y configuración incluidas
+      </div>
+      <div
+        style={{
+          marginTop: 4,
+          fontSize: 30,
+          fontWeight: 600,
+          color: gris,
         }}
       >
         Pago único · Garantía 12 meses
