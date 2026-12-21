@@ -70,8 +70,8 @@ const poses: [number, Pose][] = [
   [455, { x: 500, y: 1130, w: 860, r: 0 }],
   [495, { x: 540, y: 470, w: 380, r: 0 }],
   [712, { x: 540, y: 470, w: 380, r: 0 }],
-  [752, { x: 540, y: 1075, w: 730, r: -2 }],
-  [900, { x: 540, y: 1075, w: 760, r: -2 }],
+  [752, { x: 540, y: 1045, w: 680, r: -2 }],
+  [900, { x: 540, y: 1045, w: 700, r: -2 }],
 ];
 
 const poseEn = (f: number): Pose => {
@@ -501,7 +501,7 @@ const beneficios: { icono: string; titulo: string; texto: string }[] = [
   {
     icono: "escudo",
     titulo: "PVC de 10 x 10 cm",
-    texto: "Adhesiva, resistente y fácil de limpiar.",
+    texto: "Resistente, liviana y fácil de limpiar.",
   },
 ];
 
@@ -606,7 +606,7 @@ const Lugares: React.FC = () => {
         position: "absolute",
         left: 80,
         right: 80,
-        top: 1490,
+        top: 1420,
         display: "flex",
         flexWrap: "wrap",
         justifyContent: "center",
@@ -614,6 +614,19 @@ const Lugares: React.FC = () => {
         fontFamily: fuente,
       }}
     >
+      <div
+        style={{
+          width: "100%",
+          textAlign: "center",
+          fontSize: 34,
+          fontWeight: 600,
+          color: gris,
+          marginBottom: 2,
+          opacity: iv(f, [desde - 4, desde + 12], [0, 1], sube),
+        }}
+      >
+        Recomendamos ponerla cerca de:
+      </div>
       {lugares.map((l, i) => {
         const e = iv(f, [desde + i * 5, desde + i * 5 + 16], [0, 1], sube);
         return (

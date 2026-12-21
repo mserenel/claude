@@ -407,7 +407,7 @@ const LaPlaca: React.FC<{ readonly dur: number }> = ({ dur }) => (
       </Chip>
     </div>
     <Bajada dur={dur} desde={44} top={1240}>
-      Adhesiva, resistente y fácil de limpiar.
+      Resistente, liviana y fácil de limpiar.
     </Bajada>
   </AbsoluteFill>
 );
@@ -491,7 +491,7 @@ const Cierre: React.FC<{ readonly dur: number }> = ({ dur }) => {
           gap: 16,
         }}
       >
-        {["Pago único", "Adhesiva", "Garantía 12 meses"].map((t, i) => (
+        {["Pago único", "Garantía 12 meses"].map((t, i) => (
           <Etiqueta key={t} dur={dur + 100} desde={54 + i * 6}>
             {t}
           </Etiqueta>
